@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f1e8">
+  <meta name="description" content="Liar's Dice — anti-cheat SHA-256 Commit-Reveal dice bluffing duel with Bayesian Nash AI, study puzzles, endgame setup, and P2P rooms.">
+  <title>Liar's Dice</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/liars-dice/">
+  <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/liars-dice/">
+  <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/liars-dice/?lang=en">
+  <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/liars-dice/?lang=zh-TW">
+  <link rel="alternate" hreflang="zh-CN" href="https://peterkuo.github.io/liars-dice/?lang=zh-CN">
+  <link rel="alternate" hreflang="ja" href="https://peterkuo.github.io/liars-dice/?lang=ja">
+  <link rel="alternate" hreflang="ko" href="https://peterkuo.github.io/liars-dice/?lang=ko">
+  <link rel="alternate" hreflang="es" href="https://peterkuo.github.io/liars-dice/?lang=es">
+  <link rel="alternate" hreflang="pt" href="https://peterkuo.github.io/liars-dice/?lang=pt">
+  <link rel="alternate" hreflang="fr" href="https://peterkuo.github.io/liars-dice/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://peterkuo.github.io/liars-dice/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://peterkuo.github.io/liars-dice/?lang=it">
+  <link rel="alternate" hreflang="ru" href="https://peterkuo.github.io/liars-dice/?lang=ru">
+  <link rel="alternate" hreflang="tr" href="https://peterkuo.github.io/liars-dice/?lang=tr">
+  <link rel="alternate" hreflang="ar" href="https://peterkuo.github.io/liars-dice/?lang=ar">
+  <link rel="alternate" hreflang="hi" href="https://peterkuo.github.io/liars-dice/?lang=hi">
+  <link rel="alternate" hreflang="bn" href="https://peterkuo.github.io/liars-dice/?lang=bn">
+  <link rel="alternate" hreflang="id" href="https://peterkuo.github.io/liars-dice/?lang=id">
+  <link rel="alternate" hreflang="vi" href="https://peterkuo.github.io/liars-dice/?lang=vi">
+  <link rel="alternate" hreflang="th" href="https://peterkuo.github.io/liars-dice/?lang=th">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./crypto.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./ai.js"></script>
+  <script defer src="./classics.js"></script>
+  <script defer src="./p2p.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="title">Liar's Dice</strong>
+        <span id="modeBadge" class="badge" data-text="modeAi">vs AI</span>
+        <small class="ver-tag" dir="ltr"><span id="version"></span> by TaiOne</small>
+      </div>
+      <div class="top-controls">
+        <select id="levelSelect" aria-label="AI Level">
+          <option value="1" data-text="lv1">Lv.1 Novice</option>
+          <option value="2" data-text="lv2">Lv.2 Casual</option>
+          <option value="3" data-text="lv3">Lv.3 Club</option>
+          <option value="4" data-text="lv4" selected>Lv.4 Expert</option>
+          <option value="5" data-text="lv5">Lv.5 Master</option>
+          <option value="6" data-text="lv6">Lv.6 Grandmaster</option>
+        </select>
+        <select id="language" aria-label="Language"></select>
+        <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" title="Share">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 5l7 7-7 7"/>
+            <path d="M21 12H10a7 7 0 0 0-7 7"/>
+          </svg>
+        </button>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: Dice Arena -->
+      <section class="arena" aria-label="Game Table">
+        <div class="rule-strip">
+          <span id="ruleSummary" class="rule-pill">5 dice · Wild 1s</span>
+          <span id="commitBadge" class="commit-pill" dir="ltr">SHA-256</span>
+        </div>
+
+        <div id="agreementBanner" class="agreement-banner" hidden></div>
+
+        <!-- Opponent Cup -->
+        <div class="cup-card opp-cup">
+          <div class="cup-head">
+            <span id="oppLabel" class="cup-name" data-text="oppCup">Opponent Cup</span>
+            <span id="oppCount" class="cup-count">5</span>
+          </div>
+          <div id="oppDice" class="dice-row" aria-live="polite"></div>
+          <div id="oppCommitText" class="commit-hash" dir="ltr"></div>
+        </div>
+
+        <!-- Center Table: Current Bid & Resolution -->
+        <div class="table-center">
+          <div class="table-meta">
+            <span id="roundLabel">R1</span>
+            <span id="totalDiceLabel">10</span>
+            <span id="pureTag" class="pure-tag" hidden data-text="pureBroken">1s Broken</span>
+          </div>
+          <div id="currentBidBox" class="bid-display" aria-live="polite">
+            <span class="bid-placeholder" data-text="noBidYet">Opening bid — pick qty &amp; face</span>
+          </div>
+          <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+          <div id="resolutionBox" class="resolution-box" hidden></div>
+        </div>
+
+        <!-- My Cup -->
+        <div class="cup-card my-cup">
+          <div class="cup-head">
+            <span id="myLabel" class="cup-name" data-text="myCup">Your Cup</span>
+            <div class="cup-head-right">
+              <button id="peekBtn" type="button" class="mini-btn" data-text="peekToggle">Hide / Peek</button>
+              <span id="myCount" class="cup-count">5</span>
+            </div>
+          </div>
+          <div id="myDice" class="dice-row" aria-live="polite"></div>
+          <div id="myCommitText" class="commit-hash" dir="ltr"></div>
+        </div>
+
+        <!-- Bid & Action Pad -->
+        <div id="actionPad" class="action-pad">
+          <div class="bid-picker">
+            <div class="qty-picker">
+              <span class="picker-lbl" data-text="bidQty">Qty</span>
+              <button id="qtyMinus" type="button" class="step-btn" aria-label="-1">−</button>
+              <output id="qtyVal" class="qty-val" dir="ltr">2</output>
+              <button id="qtyPlus" type="button" class="step-btn" aria-label="+1">+</button>
+            </div>
+            <div id="facePicker" class="face-picker" role="group" aria-label="Die Face">
+              <button type="button" class="face-btn" data-face="1">⚀</button>
+              <button type="button" class="face-btn" data-face="2">⚁</button>
+              <button type="button" class="face-btn" data-face="3">⚂</button>
+              <button type="button" class="face-btn" data-face="4">⚃</button>
+              <button type="button" class="face-btn" data-face="5">⚄</button>
+              <button type="button" class="face-btn" data-face="6">⚅</button>
+            </div>
+          </div>
+          <div class="primary-actions">
+            <button id="bidBtn" type="button" class="btn-primary" data-text="placeBid">Place Bid</button>
+            <button id="dudoBtn" type="button" class="btn-danger" data-text="callDudo" disabled>Challenge (Dudo!)</button>
+            <button id="exactBtn" type="button" class="btn-accent" data-text="callExact" hidden disabled>Spot-On (Exact)</button>
+            <button id="nextRoundBtn" type="button" class="btn-primary" data-text="nextRound" hidden>Next Round</button>
+          </div>
+        </div>
+
+        <!-- Study Mode Controls (shown when in Study Mode) -->
+        <div id="studyBar" class="study-bar" hidden>
+          <div class="study-info">
+            <strong id="studyPuzzleTitle"></strong>
+            <p id="studyPuzzleNote"></p>
+          </div>
+          <div class="study-btns">
+            <button id="studyFirst" type="button" class="mini-btn" aria-label="First">⏮</button>
+            <button id="studyPrev" type="button" class="mini-btn" aria-label="Prev">◀</button>
+            <button id="studyNext" type="button" class="mini-btn" aria-label="Next">▶</button>
+            <button id="studyAuto" type="button" class="mini-btn" data-text="studyAuto">Auto</button>
+            <button id="studyGuess" type="button" class="mini-btn" data-text="studyGuess">Guess</button>
+            <button id="studyPlay" type="button" class="mini-btn accent" data-text="studyPlay">Play</button>
+          </div>
+        </div>
+        <button id="backToStudyBtn" type="button" class="mini-btn back-study" hidden data-text="studyBack">↩ Back to Study</button>
+      </section>
+
+      <!-- Right: Sidebar Controls & History -->
+      <aside class="sidebar">
+        <!-- Evaluation Panel -->
+        <div id="evalPanel" class="eval-panel" hidden>
+          <div class="eval-head">
+            <span data-text="evalWinRate">Win Rate</span>
+            <strong id="evalRateText" dir="ltr">50%</strong>
+          </div>
+          <div class="eval-bar-track"><div id="evalBarFill" class="eval-bar-fill"></div></div>
+          <div id="evalBestText" class="eval-best"></div>
+          <div id="evalExtraText" class="eval-extra"></div>
+        </div>
+
+        <!-- Scrollable History Log -->
+        <div class="log-card">
+          <div class="log-head">
+            <span data-text="logTitle">Bid &amp; Round History</span>
+            <span id="logCount" class="log-count" dir="ltr">0</span>
+          </div>
+          <ol id="moveLog" class="move-log" aria-live="polite"></ol>
+        </div>
+
+        <!-- Standard Constitutional Control Groups -->
+        <div class="ctrl-group">
+          <button id="undoBtn" type="button" class="ctrl-btn">↶ <span data-text="undo">Undo</span></button>
+          <button id="forwardBtn" type="button" class="ctrl-btn">↷ <span data-text="forward">Forward</span></button>
+          <button id="swapBtn" type="button" class="ctrl-btn">⇅ <span data-text="swap">Swap</span></button>
+        </div>
+
+        <div class="ctrl-group">
+          <button id="evalBtn" type="button" class="ctrl-btn" aria-pressed="false">◎ <span data-text="eval">Evaluate</span></button>
+          <button id="aiMoveBtn" type="button" class="ctrl-btn">▶ <span data-text="aiMove">AI Move</span></button>
+          <button id="ioBtn" type="button" class="ctrl-btn">⇅ <span data-text="ioTitle">Save/Load</span></button>
+        </div>
+
+        <div class="ctrl-group two-col">
+          <button id="newGameBtn" type="button" class="ctrl-btn primary-outline">↺ <span data-text="newGame">New Game</span></button>
+          <button id="modeBtn" type="button" class="ctrl-btn primary-solid">☰ <span data-text="mode">Mode</span></button>
+        </div>
+
+        <!-- Online P2P Status Bar (shown during P2P) -->
+        <div id="p2pBar" class="p2p-bar" hidden>
+          <div class="p2p-meta">
+            <span id="p2pRoomBadge" dir="ltr"></span>
+            <span id="p2pSpecBadge"></span>
+          </div>
+          <button id="p2pResignBtn" type="button" class="mini-btn danger" data-text="p2pResign">Resign</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Pass Device Cover Overlay (Local 2P Anti-Peek) -->
+  <div id="passCover" class="pass-cover" hidden>
+    <div class="pass-card">
+      <h2 id="passTitle" data-text="passHandTitle">Pass Device</h2>
+      <p id="passDesc"></p>
+      <button id="passConfirmBtn" type="button" class="btn-primary" data-text="passHandBtn">Reveal my dice</button>
+    </div>
+  </div>
+
+  <!-- Mode / Rules / Study / Endgame / P2P Dialog -->
+  <dialog id="modeDialog" class="modal">
+    <form method="dialog" class="modal-head">
+      <h2 data-text="mode">Mode</h2>
+      <button type="submit" class="close-btn" aria-label="Close">×</button>
+    </form>
+    <div class="modal-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="play" data-text="rulesTitle">Rules</button>
+      <button type="button" class="tab-btn" data-tab="p2p" data-text="modeOnline">Online P2P</button>
+      <button type="button" class="tab-btn" data-tab="study" data-text="modeStudy">Study</button>
+      <button type="button" class="tab-btn" data-tab="endgame" data-text="modeEndgame">Endgame</button>
+    </div>
+
+    <!-- Tab 1: Play Mode & Rules -->
+    <div id="tab-play" class="tab-pane active">
+      <div class="mode-pills">
+        <button type="button" class="pill-btn" data-playmode="ai" data-text="modeAi">vs AI</button>
+        <button type="button" class="pill-btn" data-playmode="local" data-text="modeLocal">Local 2P</button>
+      </div>
+
+      <label class="field-row">
+        <span data-text="assistLabel">2P Computer Assist</span>
+        <select id="assistSelect">
+          <option value="off" data-text="assistOff">Off</option>
+          <option value="both" data-text="assistBoth">Both</option>
+          <option value="p0" data-text="assistP0">P1 Only</option>
+          <option value="p1" data-text="assistP1">P2 Only</option>
+        </select>
+      </label>
+
+      <label class="field-row">
+        <span data-text="ruleInitial">Starting Dice</span>
+        <select id="ruleInitialSelect">
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5" selected>5</option>
+          <option value="6">6</option>
+        </select>
+      </label>
+
+      <label class="field-row">
+        <span data-text="ruleWild">Wild 1s (Aces)</span>
+        <input id="ruleWildCheck" type="checkbox" checked>
+      </label>
+
+      <label class="field-row">
+        <span data-text="rulePureOn1">Calling 1 Breaks Wilds</span>
+        <select id="rulePureSelect">
+          <option value="dudo" data-text="rulePureDudo" selected>Classic Half/Double</option>
+          <option value="same" data-text="rulePureSame">Same-Qty Pure</option>
+          <option value="off" data-text="rulePureOff">Keep Wilds</option>
+        </select>
+      </label>
+
+      <label class="field-row">
+        <span data-text="ruleExact">Spot-On (Exact)</span>
+        <input id="ruleExactCheck" type="checkbox">
+      </label>
+
+      <label class="field-col">
+        <span data-text="agreementLabel">Match Pledge / Agreement</span>
+        <input id="agreementInput" type="text" maxlength="120" data-placeholder="agreementPlaceholder" placeholder="e.g. Loser buys bubble tea">
+      </label>
+
+      <button id="applyRulesBtn" type="button" class="btn-primary full" data-text="applyRestart">Apply &amp; New Game</button>
+    </div>
+
+    <!-- Tab 2: Online P2P -->
+    <div id="tab-p2p" class="tab-pane">
+      <p class="hint-text" data-text="helpAntiCheat"></p>
+      <div class="p2p-actions">
+        <button id="p2pCreateBtn" type="button" class="btn-primary" data-text="p2pCreate">Create Room</button>
+        <div class="p2p-join-row">
+          <input id="p2pRoomInput" type="text" maxlength="4" dir="ltr" data-placeholder="p2pRoomPlaceholder" placeholder="ABCD">
+          <button id="p2pJoinBtn" type="button" class="ctrl-btn primary-solid" data-text="p2pJoin">Join</button>
+          <button id="p2pSpectateBtn" type="button" class="ctrl-btn" data-text="p2pSpectate">Spectate</button>
+        </div>
+      </div>
+      <div id="p2pStatusMsg" class="hint-text" role="status"></div>
+    </div>
+
+    <!-- Tab 3: Study Mode -->
+    <div id="tab-study" class="tab-pane">
+      <div class="study-filter">
+        <input id="studySearchInput" type="search" data-placeholder="studySearch" placeholder="Search puzzles…">
+        <select id="studyCatSelect">
+          <option value="all" data-text="studyAll">All</option>
+          <option value="endgame">Endgame</option>
+          <option value="wild">Wild 1s</option>
+          <option value="bayes">Bayes</option>
+          <option value="bluff">Bluff</option>
+          <option value="exact">Exact</option>
+          <option value="pure">Pure</option>
+        </select>
+      </div>
+      <div id="studyList" class="study-list"></div>
+    </div>
+
+    <!-- Tab 4: Endgame Setup -->
+    <div id="tab-endgame" class="tab-pane">
+      <p class="hint-text" data-text="endgameTitle">Custom Endgame Dice Setup</p>
+      <div class="eg-section">
+        <div class="eg-row">
+          <strong data-text="myCup">Your Cup</strong>
+          <div class="eg-count-ctrl">
+            <button type="button" class="step-btn" id="egP0Minus">−</button>
+            <span id="egP0Count" dir="ltr">2</span>
+            <button type="button" class="step-btn" id="egP0Plus">+</button>
+          </div>
+        </div>
+        <div id="egP0Dice" class="eg-dice-edit"></div>
+      </div>
+      <div class="eg-section">
+        <div class="eg-row">
+          <strong data-text="oppCup">Opponent Cup</strong>
+          <div class="eg-count-ctrl">
+            <button type="button" class="step-btn" id="egP1Minus">−</button>
+            <span id="egP1Count" dir="ltr">2</span>
+            <button type="button" class="step-btn" id="egP1Plus">+</button>
+          </div>
+        </div>
+        <div id="egP1Dice" class="eg-dice-edit"></div>
+      </div>
+      <label class="field-row">
+        <span>First to Bid</span>
+        <select id="egStarterSelect">
+          <option value="0" data-text="p0Name">Player 1</option>
+          <option value="1" data-text="p1Name">Player 2</option>
+        </select>
+      </label>
+      <div class="eg-actions">
+        <button id="egStartBtn" type="button" class="btn-primary" data-text="endgameStart">Start Practice</button>
+        <button id="egShareBtn" type="button" class="ctrl-btn" data-text="endgameShare">Copy Endgame Link</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Save / Load Dialog (#ioDialog) -->
+  <dialog id="ioDialog" class="modal">
+    <form method="dialog" class="modal-head">
+      <h2 data-text="ioTitle">Save / Load Match</h2>
+      <button type="submit" class="close-btn" aria-label="Close">×</button>
+    </form>
+    <textarea id="ioTextarea" class="io-area" rows="6" dir="ltr" data-placeholder="ioPlaceholder"></textarea>
+    <div class="io-actions">
+      <button id="ioCopyBtn" type="button" class="ctrl-btn" data-text="ioExport">Copy Code</button>
+      <button id="ioDownloadBtn" type="button" class="ctrl-btn" data-text="ioDownload">Download .txt</button>
+      <button id="ioImportBtn" type="button" class="btn-primary" data-text="ioImport">Import / Paste Code</button>
+    </div>
+  </dialog>
+
+  <!-- Share / QR / Settlement Proof Dialog -->
+  <dialog id="shareDialog" class="modal">
+    <form method="dialog" class="modal-head">
+      <h2 data-text="shareTitle">Share &amp; Proof</h2>
+      <button type="submit" class="close-btn" aria-label="Close">×</button>
+    </form>
+    <div id="shareQrBox" class="qr-box" aria-label="QR Code"></div>
+    <input id="shareUrlInput" type="text" class="share-url" readonly dir="ltr">
+    <div class="share-actions">
+      <button id="copyShareUrlBtn" type="button" class="btn-primary" data-text="copyLink">Copy Link</button>
+      <button id="copyRecordBtn" type="button" class="ctrl-btn" data-text="copyRecord">Copy Record</button>
+      <button id="downloadProofBtn" type="button" class="ctrl-btn primary-outline" data-text="proofBtn">Download Proof Image</button>
+    </div>
+  </dialog>
+
+  <!-- Mutual-Consent Request Dialog (P2P / Local 2P Undo & Assist) -->
+  <dialog id="consentDialog" class="modal compact">
+    <h2 id="consentTitle">Confirm</h2>
+    <p id="consentMsg"></p>
+    <div class="consent-actions">
+      <button id="consentAcceptBtn" type="button" class="btn-primary" data-text="accept">Accept</button>
+      <button id="consentDeclineBtn" type="button" class="ctrl-btn" data-text="decline">Decline</button>
+    </div>
+  </dialog>
+
+  <!-- Help Dialog (strictly preserves webapp-kit verify.mjs structure) -->
+  <dialog id="helpDialog" class="modal" aria-labelledby="guide">
+    <form method="dialog" class="modal-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="help-body">
+      <p data-text="helpRules"></p>
+      <p data-text="helpAntiCheat"></p>
+      <p data-text="evalNote"></p>
+      <!-- web:install -->
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="liars-dice.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+      <p class="dir-link-wrap"><a id="directoryLink" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="directoryLink">App directory</a></p>
+      <!-- /web:install -->
+      <footer>
+        <p data-text="author"></p>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Top-layer Toast Popover -->
+  <div id="appToast" popover="manual" class="app-toast" role="status"></div>
+</body>
+</html>
