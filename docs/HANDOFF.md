@@ -1,58 +1,65 @@
 # 專案交接（`liars-dice`）
 
 ## 目標與使用情境
-- 建立獨立靜態 Web App「防作弊吹牛骰（`liars-dice`）」，v001，MIT 授權，對齊 `TWO-PLAYER-GAME-SPEC.md` 棋類憲法與 `xiangqi` 暖米白＋深松綠介面。
+- 獨立靜態 Web App「防作弊吹牛骰（`liars-dice`）」，現行版本 **`v002`**，MIT 授權，對齊 `TWO-PLAYER-GAME-SPEC.md` 棋類憲法、`xiangqi` 暖米白＋深松綠介面，以及 `webapp-kit` 最新規範 `d6540e5`。
 
 ## 使用者已確認的偏好、專案例外及原因
 - **規則預設**：開局 5 顆骰、1 點萬能、經典減半／翻倍破齋（`☰ 模式` 提供純點、台式同量破齋、開局骰數 3–6 與 Exact 剛好命中開關），並支援開局約定條款與願賭服輸結算證明圖。
 - **AI 引擎**：單一輕量版（MIT），純 JS 精確二項分布貝氏推斷＋納許均衡。
 - **悔棋權限鐵律（已寫入棋類憲法）**：單人對電腦無條件可悔棋；同機雙人／線上 P2P 經雙方同意即可悔棋。
 - **隱藏資訊適配**：名局打譜適配為經典機率推理題庫（8 題）；擺殘局適配為自訂殘局骰面練習；「◎ 評估」與電腦輔助嚴格僅依己方骰面與公開叫點計算，零洩漏。
-- **正式發布核對（2026-12-25）**：
-  - 補齊 `sitemap.xml`（19 網址）、`robots.txt`、`index.html` 的 `canonical` 與 19 組 `hreflang`。
-  - 補齊 R042：頁首 `#version` 旁純文字不可點擊 `by TaiOne`、問號說明底部 18 語系 `directoryLink` 連至 `https://peterkuo.github.io/webApps/`（位於 `web:install` 區塊內，維持 `offline.html` 零外部連結）。
-  - 補齊 `tools/directory-summaries.json`（18 語系簡介）、更新 `README.md`（正式站／目錄網址、平台、離線、隱私、PeerJS 動態載入說明）與 `docs/RIGHTS.md`。
-  - 移除公開文件內私人區網 IP。
-  - **是否標記 Beta**：v001 已具備 18 語系核心字串、6 道品質驗收與 2,600 局 L1–L6 校準通過，故維持正式 `v001`（不加 Beta 標籤）；僅於 `README.md` 與本檔誠實註記非中英長文說明目前退回英文及雙手機跨網 PeerJS 待實機測試。
+- **R053 分享配置（v002）**：頂列 `#shareBtn` 開啟 `#shareDialog`（保留 QR `<svg>` 180×180、`#nativeShareBtn`、複製戰況、願賭服輸結算證明圖）；回合／整局結算高動機處顯示 `#quickShareBtn` 直接呼叫 `navigator.share`／降級複製乾淨網址＋1.8s 不擠動版面 Toast。預設分享網址移除 `#eg=` 暗骰手牌，避免誤洩私密牌面（殘局連結保留於「擺殘局 → 複製殘局連結」）。
 
 ## 檔案分工、資料保存、版本與快取機制
 - `crypto.js`：純 JS FIPS 180-4 SHA-256 ＋ 128-bit nonce Commit-Reveal 鎖杯／驗算。
 - `engine.js`：純函式規則核心（萬能 1 點／破齋／純點／Exact、`LD1:...` 序列化）。
 - `ai.js`：精確二項分布＋貝氏後驗＋L1–L6 分級＋`opponentLevel` 勝率調整。
 - `classics.js`：8 題經典機率推理與心理博弈題庫。
-- `p2p.js`：純協定狀態機（防重放、亂序、竄改偵測、零洩漏觀戰快照）＋ PeerJS 1.5.4 動態載入（僅點擊線上 P2P 時載入，不打包進 `offline.html`）。
-- `app.js` / `index.html` / `style.css` / `locales.js` / `qr.js`：主介面、18 語系、QR `<svg>`、Canvas 結算證明圖。
-- `sitemap.xml` / `robots.txt` / `tools/directory-names.json` / `tools/directory-summaries.json`：SEO 與公開目錄中繼資料。
-- 本機設定與戰況存於 `localStorage`（鍵值 `liars-dice:v1`）；PWA 離線快取見 `sw.js`。
+- `p2p.js`：純協定狀態機（防重放、亂序、竄改偵測、零洩漏觀戰快照）＋ PeerJS 1.5.4 動態懶載入（僅點擊線上 P2P 時載入，不打包進 `offline.html`）。
+- `app.js` / `index.html` / `style.css` / `locales.js` / `qr.js`：主介面、18 語系（含 R053 分享與錯誤逃生出口）、QR `<svg>`、Canvas 結算證明圖、Open Graph、`schemaVersion: 1` 防禦性 `localStorage`、全域錯誤逃生出口（`window.history.go(0)` 相容離線檢查）。
+- `history/v001.html`、`history/index.json`：已封存 `v001`（commit `669d57152eaf9941c7fd8d51c3f46cf77189eab1`）離線隔離快照。
+- `tools/smoke.mjs`、`.github/workflows/verify.yml`：自動化 CI 驗證（靜態／離線、6 道品質閘門、L1–L6 校準、Playwright 雙視窗煙霧測試與 Pages 發布後檢查）。
+- 本機設定與戰況存於 `localStorage`（鍵值 `liars-dice:v1`，帶 `schemaVersion: 1` 與損毀 JSON 降級）；PWA 離線快取見 `sw.js`。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/offline.mjs` 產製 `offline.html`（已重建至 `v002`），零外部連結／統計／更新器；授權見 `LICENSE` 與 `docs/RIGHTS.md`。
+
+## 本次更新的通用偏好與範本同步狀態（2026-12-25 · `webapp-kit d6540e5`）
+- ✅ 四層 `docs/KNOWLEDGE.md`（≤ 150 行，保留憲法與技術真相）
+- ✅ 防禦性 `localStorage`（`try/catch` + `schemaVersion: 1` + 損毀降級，保留原生呼叫相容 `history.mjs`）
+- ✅ 全域錯誤逃生出口 `#fatalNotice`（重設設定／`window.history.go(0)` 重新載入）
+- ✅ 共用 CSS Design Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、`:focus-visible`、`prefers-reduced-motion`、WCAG AA 對比深化（`--muted: #575247`、`--gold: #82571f`）
+- ✅ 全主要互動元件觸控區 ≥ 44×44px（桌機與手機實測 `smallCount: 0`）
+- ✅ 統一微互動契約（Toast 1.8s 不擠動版面、`Esc` 關彈窗、`?` 開說明、`Ctrl/⌘+S` 存離線單檔、首屏 1 秒可用）
+- ✅ Open Graph（`og:type`、`og:title`、`og:description`、`og:url`、`og:image`）
+- ✅ R053 乾淨分享按鈕與 18 語系翻譯
+- ✅ 補齊 `tools/smoke.mjs` 與 `.github/workflows/verify.yml`
+- ✅ 封存上一版 `v001` 至 `history/v001.html` 與 `history/index.json`
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- **Local 測試清單**：先前 `v001` 已登記（本次未動 `webApps`）。
+- **GitHub 公開目錄（`webApps`）**：本輪依協調指示未修改，由協調者統一批次同步版號與首次收錄。
 
 ## 本機預覽、測試、建置及發布指令
 - 預覽：`node tools/preview.mjs 4211`（區網手機測試改用 `--lan <LAN_IP> 4211`）
 - 測試：`node --test tools/verify.mjs`、`node tools/audit-gates.mjs`、`node tools/calibrate-levels.mjs`
-- 單檔離線版：`node tools/offline.mjs`（已產製並通過 `verify.mjs`）
-
-## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **Local 測試清單（`webapp-kit/catalog.local` 與 `webApps.html`）**：**已登記並刷新**（`liars-dice: 防作弊吹牛骰`，無殘留 4211 預覽服務）。
-- **GitHub 公開目錄（`webApps`）**：**待補首次新增列**。目前 `webApps` 寫入鎖由多案排隊且本機 DNS 解析 `peterkuo.github.io` 逾時，無法完成 `webApps` 推送後的線上讀回與 R044 `sitemap-sync.mjs` 驗證；另 `pr-showcase-build` 亦排隊中，建議待連線恢復及 `webApps` 佇列清空後，依 `tools/directory-names.json` 與 `tools/directory-summaries.json`（並於 `directory-view.js` 的 `twoPlayer`、`app.js` 的 `searchTerms`、`locales.js` 的 `appN`/`summaryN`、`README.md` 與 `tools/verify.mjs` 數量）補登並發布。
+- 單檔離線版：`node tools/offline.mjs`
+- 封存舊版：`node tools/history.mjs <full-published-commit-sha>`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 - 儲存庫：`https://github.com/peterkuo/liars-dice`（public，`main` 根目錄 `/`）
 - 正式網址：`https://peterkuo.github.io/liars-dice/`
-- 首次發布提交：`669d57152eaf9941c7fd8d51c3f46cf77189eab1`（GitHub Pages 部署 ID `8832865221`，建置 `built`、狀態 `success`，`https_enforced: true`）
 
 ## 如何查核線上版本與本機待發布內容
-- `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對雜湊；查核 `gh api repos/peterkuo/liars-dice/pages`、`gh api repos/peterkuo/liars-dice/pages/builds?per_page=1` 及正式網址 `https://peterkuo.github.io/liars-dice/version.js`。
-
-## 統計、搜尋驗證及索引狀態
-- GoatCounter：`site.js` 固定路徑 `/liars-dice/`（`https://taione.goatcounter.com/count`），僅正式站連線開啟時送出一次（待本機網路可直連 `peterkuo.github.io` 後實測載入／送出與後台入帳）。
-- `sitemap.xml`（19 網址）、`robots.txt`、`canonical` 與 19 組 `hreflang` 已隨 `v001` 部署；主站 `sitemap-index.xml` 將於 `webApps` 首次新增收錄後經 R044 自動更新。
-- Google Search Console：尚未提交驗證（另案確認）。
+- `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對雜湊；查核 `https://peterkuo.github.io/liars-dice/version.js` 或 `node tools/smoke.mjs --url "https://peterkuo.github.io/liars-dice/"`。
 
 ## 已測項目與結果、實機待測項目
-- 詳見 [AUDIT_REPORT.md](file:///C:/projects/webApp/liars-dice/AUDIT_REPORT.md)：6 道品質驗收、2,600 局 L1–L6 校準與 `1280×800`＋`390×844` 雙視窗實機瀏覽器 E2E 全部 PASS。
-- 2026-12-25 補齊後複驗：`node tools/offline.mjs`、`node --test tools/verify.mjs`（18/18 PASS）、XML/18 語系簡介/無重複 `id`/JS 語法／機密與區網 IP 掃描全過。
-- 待外部連線複驗：本機目前 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` / `2001:b000:1a0:3505:202:39:62:15d` 導致 HTTPS 連線逾時（`webApps` 亦同），故正式站 HTTP 內容讀回尚未於本機完成；GitHub API 已確認 `build=built`、`deployment=success`。
+- `node --test tools/verify.mjs`：**18/18 PASS**
+- `node tools/audit-gates.mjs`：**ALL PASS**（4,331 局 / 568,830 次差分檢查、零洩漏、NIST SHA-256、12/12 Mutation Killed、P2P 故障注入）
+- `node tools/calibrate-levels.mjs`：**ALL PASS**（2,600 局，`85.2% / 83.5% / 68.7% / 78.1% / 78.3%`，P95 `0.02–0.04 ms`）
+- 無頭 Edge CDP E2E（暫存腳本測畢已刪）：桌面 `1280×800` 與手機 `390×844` 皆 **0 console.error、0 pageerror、0 HTTP>=400、0 外部執行期請求、0 水平溢位（390/390）、所有主要觸控目標 ≥ 44×44px**；`zh-TW` 切換、叫點＋AI 回應、`◎ 評估`、QR `<svg>` `180×180`、R053 乾淨分享＋1.8s Toast 無抖動、`?` 開說明、`Esc` 關彈窗、歷史版本 `v001` 展開、`localStorage` `schemaVersion: 1` 重整還原、損毀 JSON 降級、錯誤逃生出口 `#fatalNotice` 重設、結算 `#quickShareBtn`、`offline.html` (`file://`) 全數 PASS。
 - 實機待測：雙手機掃碼 PeerJS 跨網實機 P2P 連線與觀戰。
 
 ## 已知限制與下一步
-- 非 `en`/`zh-TW`/`zh-CN` 的長篇說明與歷史版本文字目前退回英文（後續可補強翻譯）。
-- 下一步：待本機網路可連通 `peterkuo.github.io` 且 `webApps` 鎖清空後，補做正式站實機／HTTP 讀回驗證，並完成 `webApps` 首次新增收錄。
+- 非 `en`/`zh-TW`/`zh-CN` 長篇規則與題庫敘述目前退回英文（後續可補強翻譯）。
+- 下一步：由協調者統一同步 `webApps` 公開清單（收錄並更新至 `v002`）；視網路狀況複驗正式站 `version.js` 與 GoatCounter。

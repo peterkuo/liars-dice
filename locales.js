@@ -11,6 +11,10 @@ const baseEn = {
   help: 'Help',
   close: 'Close',
   share: 'Share',
+  shareApp: 'Share App',
+  errorTitle: 'Something went wrong.',
+  errorReset: 'Reset settings',
+  errorReload: 'Reload',
   newGame: 'New Game',
   mode: 'Mode',
   undo: 'Undo',
@@ -150,6 +154,10 @@ const overrides = {
     help: '使用說明',
     close: '關閉',
     share: '分享',
+    shareApp: '分享給朋友',
+    errorTitle: '發生未預期錯誤。',
+    errorReset: '重設設定',
+    errorReload: '重新載入',
     newGame: '新一局',
     mode: '模式',
     undo: '悔棋',
@@ -286,6 +294,10 @@ const overrides = {
     help: '使用说明',
     close: '关闭',
     share: '分享',
+    shareApp: '分享给朋友',
+    errorTitle: '发生未预期错误。',
+    errorReset: '重设设置',
+    errorReload: '重新加载',
     newGame: '新一局',
     mode: '模式',
     undo: '悔棋',
@@ -339,7 +351,7 @@ const overrides = {
   },
   'ja': {
     name: '日本語', title: 'ライアーズダイス', language: '言語', auto: '自動', help: 'ヘルプ', close: '閉じる',
-    share: '共有', newGame: '新規対局', mode: 'モード', undo: '待った', forward: '進む', swap: '交代',
+    share: '共有', shareApp: 'アプリを共有', errorTitle: '問題が発生しました。', errorReset: '設定をリセット', errorReload: '再読み込み', newGame: '新規対局', mode: 'モード', undo: '待った', forward: '進む', swap: '交代',
     eval: '評価', aiMove: 'AIに任せる', placeBid: '宣言する', callDudo: 'ダウト！', callExact: 'ピッタリ！', nextRound: '次のラウンド',
     checkUpdate: '更新を確認してインストール',
     updates: 'ホーム画面版は「更新を確認してインストール」を押したときだけ更新されます。',
@@ -351,7 +363,7 @@ const overrides = {
   },
   'ko': {
     name: '한국어', title: '라이어스 다이스', language: '언어', auto: '자동', help: '도움말', close: '닫기',
-    share: '공유', newGame: '새 게임', mode: '모드', undo: '무르기', forward: '앞으로', swap: '교대',
+    share: '공유', shareApp: '앱 공유', errorTitle: '문제가 발생했습니다.', errorReset: '설정 초기화', errorReload: '새로 고침', newGame: '새 게임', mode: '모드', undo: '무르기', forward: '앞으로', swap: '교대',
     eval: '평가', aiMove: 'AI 수', placeBid: '베팅하기', callDudo: '거짓말!(도전)', callExact: '정확히 일치!', nextRound: '다음 라운드',
     checkUpdate: '업데이트 확인 및 설치',
     updates: '설치된 앱은 “업데이트 확인 및 설치”를 누를 때만 업데이트됩니다.',
@@ -363,7 +375,7 @@ const overrides = {
   },
   'es': {
     name: 'Español', title: 'Dado Mentiroso', language: 'Idioma', auto: 'Automático', help: 'Ayuda', close: 'Cerrar',
-    share: 'Compartir', newGame: 'Nueva partida', mode: 'Modo', undo: 'Deshacer', forward: 'Avanzar', swap: 'Cambiar',
+    share: 'Compartir', shareApp: 'Compartir app', errorTitle: 'Algo salió mal.', errorReset: 'Restablecer ajustes', errorReload: 'Recargar', newGame: 'Nueva partida', mode: 'Modo', undo: 'Deshacer', forward: 'Avanzar', swap: 'Cambiar',
     eval: 'Evaluar', aiMove: 'Jugada IA', placeBid: 'Apostar', callDudo: '¡Dudo!', callExact: '¡Exacto!', nextRound: 'Siguiente ronda',
     checkUpdate: 'Buscar e instalar actualizaciones',
     updates: 'Para actualizar la app instalada, pulsa “Buscar e instalar actualizaciones”.',
@@ -375,7 +387,7 @@ const overrides = {
   },
   'pt': {
     name: 'Português', title: 'Dado Mentiroso', language: 'Idioma', auto: 'Automático', help: 'Ajuda', close: 'Fechar',
-    share: 'Compartilhar', newGame: 'Novo jogo', mode: 'Modo', undo: 'Desfazer', forward: 'Avançar', swap: 'Trocar',
+    share: 'Compartilhar', shareApp: 'Compartilhar app', errorTitle: 'Algo deu errado.', errorReset: 'Redefinir ajustes', errorReload: 'Recarregar', newGame: 'Novo jogo', mode: 'Modo', undo: 'Desfazer', forward: 'Avançar', swap: 'Trocar',
     eval: 'Avaliar', aiMove: 'Lance IA', placeBid: 'Apostar', callDudo: 'Duvido!', callExact: 'Exato!', nextRound: 'Próxima rodada',
     checkUpdate: 'Verificar e instalar atualizações',
     updates: 'Para atualizar o app instalado, selecione “Verificar e instalar atualizações”.',
@@ -387,7 +399,7 @@ const overrides = {
   },
   'fr': {
     name: 'Français', title: 'Perudo / Dés Menteurs', language: 'Langue', auto: 'Automatique', help: 'Aide', close: 'Fermer',
-    share: 'Partager', newGame: 'Nouvelle partie', mode: 'Mode', undo: 'Annuler', forward: 'Avancer', swap: 'Échanger',
+    share: 'Partager', shareApp: 'Partager l’app', errorTitle: 'Une erreur est survenue.', errorReset: 'Réinitialiser', errorReload: 'Recharger', newGame: 'Nouvelle partie', mode: 'Mode', undo: 'Annuler', forward: 'Avancer', swap: 'Échanger',
     eval: 'Évaluer', aiMove: 'Coup IA', placeBid: 'Annoncer', callDudo: 'Dudo !', callExact: 'Calza !', nextRound: 'Manche suivante',
     checkUpdate: 'Vérifier et installer les mises à jour',
     updates: 'Pour mettre à jour l’app installée, cliquez sur « Vérifier et installer les mises à jour ».',
@@ -399,7 +411,7 @@ const overrides = {
   },
   'de': {
     name: 'Deutsch', title: 'Lügenwürfeln', language: 'Sprache', auto: 'Automatisch', help: 'Hilfe', close: 'Schließen',
-    share: 'Teilen', newGame: 'Neues Spiel', mode: 'Modus', undo: 'Zurück', forward: 'Vor', swap: 'Wechseln',
+    share: 'Teilen', shareApp: 'App teilen', errorTitle: 'Etwas ist schiefgelaufen.', errorReset: 'Zurücksetzen', errorReload: 'Neu laden', newGame: 'Neues Spiel', mode: 'Modus', undo: 'Zurück', forward: 'Vor', swap: 'Wechseln',
     eval: 'Bewerten', aiMove: 'KI-Zug', placeBid: 'Bieten', callDudo: 'Lüge!', callExact: 'Genau!', nextRound: 'Nächste Runde',
     checkUpdate: 'Updates suchen und installieren',
     updates: 'Für die installierte App „Updates suchen und installieren“ wählen.',
@@ -411,7 +423,7 @@ const overrides = {
   },
   'it': {
     name: 'Italiano', title: 'Dadi Bugiardi', language: 'Lingua', auto: 'Automatica', help: 'Aiuto', close: 'Chiudi',
-    share: 'Condividi', newGame: 'Nuova partita', mode: 'Modalità', undo: 'Annulla', forward: 'Avanti', swap: 'Scambia',
+    share: 'Condividi', shareApp: 'Condividi app', errorTitle: 'Qualcosa è andato storto.', errorReset: 'Ripristina impostazioni', errorReload: 'Ricarica', newGame: 'Nuova partita', mode: 'Modalità', undo: 'Annulla', forward: 'Avanti', swap: 'Scambia',
     eval: 'Valuta', aiMove: 'Mossa IA', placeBid: 'Dichiarazione', callDudo: 'Dubito!', callExact: 'Esatto!', nextRound: 'Prossimo turno',
     checkUpdate: 'Controlla e installa aggiornamenti',
     updates: 'Per aggiornare l’app installata, premi “Controlla e installa aggiornamenti”.',
@@ -423,7 +435,7 @@ const overrides = {
   },
   'ru': {
     name: 'Русский', title: 'Перудо', language: 'Язык', auto: 'Авто', help: 'Справка', close: 'Закрыть',
-    share: 'Поделиться', newGame: 'Новая игра', mode: 'Режим', undo: 'Отменить', forward: 'Вперёд', swap: 'Смена',
+    share: 'Поделиться', shareApp: 'Поделиться приложением', errorTitle: 'Что-то пошло не так.', errorReset: 'Сбросить настройки', errorReload: 'Перезагрузить', newGame: 'Новая игра', mode: 'Режим', undo: 'Отменить', forward: 'Вперёд', swap: 'Смена',
     eval: 'Оценка', aiMove: 'Ход ИИ', placeBid: 'Ставка', callDudo: 'Не верю!', callExact: 'Точно!', nextRound: 'Следующий раунд',
     checkUpdate: 'Проверить и установить обновления',
     updates: 'Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления».',
@@ -435,7 +447,7 @@ const overrides = {
   },
   'tr': {
     name: 'Türkçe', title: 'Yalancı Zar', language: 'Dil', auto: 'Otomatik', help: 'Yardım', close: 'Kapat',
-    share: 'Paylaş', newGame: 'Yeni Oyun', mode: 'Mod', undo: 'Geri Al', forward: 'İleri', swap: 'Değiştir',
+    share: 'Paylaş', shareApp: 'Uygulamayı Paylaş', errorTitle: 'Bir sorun oluştu.', errorReset: 'Ayarları sıfırla', errorReload: 'Yeniden yükle', newGame: 'Yeni Oyun', mode: 'Mod', undo: 'Geri Al', forward: 'İleri', swap: 'Değiştir',
     eval: 'Değerlendir', aiMove: 'YZ Hamlesi', placeBid: 'Teklif Ver', callDudo: 'Yalan!', callExact: 'Tam İsabet!', nextRound: 'Sonraki Tur',
     checkUpdate: 'Güncellemeleri denetle ve yükle',
     updates: 'Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğini kullanın.',
@@ -447,7 +459,7 @@ const overrides = {
   },
   'ar': {
     name: 'العربية', title: 'نرد الكذاب', language: 'اللغة', auto: 'تلقائي', help: 'مساعدة', close: 'إغلاق',
-    share: 'مشاركة', newGame: 'لعبة جديدة', mode: 'الوضع', undo: 'تراجع', forward: 'تقدم', swap: 'تبديل',
+    share: 'مشاركة', shareApp: 'مشاركة التطبيق', errorTitle: 'حدث خطأ ما.', errorReset: 'إعادة ضبط الإعدادات', errorReload: 'إعادة التحميل', newGame: 'لعبة جديدة', mode: 'الوضع', undo: 'تراجع', forward: 'تقدم', swap: 'تبديل',
     eval: 'تقييم', aiMove: 'نقلة الذكاء', placeBid: 'مزايدة', callDudo: 'تحدي!', callExact: 'مطابق تماماً!', nextRound: 'الجولة التالية',
     checkUpdate: 'التحقق من التحديثات وتثبيتها',
     updates: 'لتحديث التطبيق المثبت، اختر «التحقق من التحديثات وتثبيتها».',
@@ -459,7 +471,7 @@ const overrides = {
   },
   'hi': {
     name: 'हिन्दी', title: 'लायर्स डाइस', language: 'भाषा', auto: 'स्वतः', help: 'सहायता', close: 'बंद करें',
-    share: 'साझा करें', newGame: 'नया खेल', mode: 'मोड', undo: 'पूर्ववत', forward: 'आगे', swap: 'बदलें',
+    share: 'साझा करें', shareApp: 'ऐप साझा करें', errorTitle: 'कुछ गलत हो गया।', errorReset: 'सेटिंग रीसेट करें', errorReload: 'रीलोड करें', newGame: 'नया खेल', mode: 'मोड', undo: 'पूर्ववत', forward: 'आगे', swap: 'बदलें',
     eval: 'मूल्यांकन', aiMove: 'AI चाल', placeBid: 'बोली लगाएँ', callDudo: 'चुनौती!', callExact: 'सटीक!', nextRound: 'अगला दौर',
     checkUpdate: 'अपडेट जाँचें और इंस्टॉल करें',
     updates: 'इंस्टॉल ऐप को अपडेट करने के लिए “अपडेट जाँचें और इंस्टॉल करें” चुनें।',
@@ -471,7 +483,7 @@ const overrides = {
   },
   'bn': {
     name: 'বাংলা', title: 'লায়ার্স ডাইস', language: 'ভাষা', auto: 'স্বয়ংক্রিয়', help: 'সাহায্য', close: 'বন্ধ',
-    share: 'শেয়ার', newGame: 'নতুন খেলা', mode: 'মোড', undo: 'পূর্বাবস্থা', forward: 'এগিয়ে', swap: 'অদলবদল',
+    share: 'শেয়ার', shareApp: 'অ্যাপ শেয়ার করুন', errorTitle: 'কিছু ভুল হয়েছে।', errorReset: 'সেটিংস রিসেট', errorReload: 'রিলোড', newGame: 'নতুন খেলা', mode: 'মোড', undo: 'পূর্বাবস্থা', forward: 'এগিয়ে', swap: 'অদলবদল',
     eval: 'মূল্যায়ন', aiMove: 'AI চাল', placeBid: 'ডাক দিন', callDudo: 'চ্যালেঞ্জ!', callExact: 'হুবহু!', nextRound: 'পরের রাউন্ড',
     checkUpdate: 'আপডেট পরীক্ষা ও ইনস্টল করুন',
     updates: 'ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট পরীক্ষা ও ইনস্টল করুন” নির্বাচন করুন।',
@@ -483,7 +495,7 @@ const overrides = {
   },
   'id': {
     name: 'Bahasa Indonesia', title: 'Dadu Pembohong', language: 'Bahasa', auto: 'Otomatis', help: 'Bantuan', close: 'Tutup',
-    share: 'Bagikan', newGame: 'Permainan Baru', mode: 'Mode', undo: 'Urungkan', forward: 'Maju', swap: 'Tukar',
+    share: 'Bagikan', shareApp: 'Bagikan Aplikasi', errorTitle: 'Terjadi kesalahan.', errorReset: 'Reset pengaturan', errorReload: 'Muat ulang', newGame: 'Permainan Baru', mode: 'Mode', undo: 'Urungkan', forward: 'Maju', swap: 'Tukar',
     eval: 'Evaluasi', aiMove: 'Langkah AI', placeBid: 'Tawar', callDudo: 'Tantang!', callExact: 'Tepat!', nextRound: 'Ronde Berikutnya',
     checkUpdate: 'Periksa dan pasang pembaruan',
     updates: 'Untuk memperbarui aplikasi terpasang, pilih “Periksa dan pasang pembaruan”.',
@@ -495,7 +507,7 @@ const overrides = {
   },
   'vi': {
     name: 'Tiếng Việt', title: 'Xúc Xắc Nói Dối', language: 'Ngôn ngữ', auto: 'Tự động', help: 'Trợ giúp', close: 'Đóng',
-    share: 'Chia sẻ', newGame: 'Ván mới', mode: 'Chế độ', undo: 'Hoàn tác', forward: 'Tiến tới', swap: 'Đổi lượt',
+    share: 'Chia sẻ', shareApp: 'Chia sẻ ứng dụng', errorTitle: 'Đã xảy ra lỗi.', errorReset: 'Đặt lại cài đặt', errorReload: 'Tải lại', newGame: 'Ván mới', mode: 'Chế độ', undo: 'Hoàn tác', forward: 'Tiến tới', swap: 'Đổi lượt',
     eval: 'Đánh giá', aiMove: 'Nước AI', placeBid: 'Đặt cược', callDudo: 'Mở bát!', callExact: 'Chính xác!', nextRound: 'Vòng tiếp',
     checkUpdate: 'Kiểm tra và cài đặt cập nhật',
     updates: 'Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt cập nhật”.',
@@ -507,7 +519,7 @@ const overrides = {
   },
   'th': {
     name: 'ไทย', title: 'ลูกเต๋าโกหก', language: 'ภาษา', auto: 'อัตโนมัติ', help: 'ช่วยเหลือ', close: 'ปิด',
-    share: 'แชร์', newGame: 'เกมใหม่', mode: 'โหมด', undo: 'ย้อนกลับ', forward: 'ไปข้างหน้า', swap: 'สลับฝั่ง',
+    share: 'แชร์', shareApp: 'แชร์แอป', errorTitle: 'เกิดข้อผิดพลาด', errorReset: 'รีเซ็ตการตั้งค่า', errorReload: 'โหลดใหม่', newGame: 'เกมใหม่', mode: 'โหมด', undo: 'ย้อนกลับ', forward: 'ไปข้างหน้า', swap: 'สลับฝั่ง',
     eval: 'ประเมิน', aiMove: 'ให้ AI เดิน', placeBid: 'ขานแต้ม', callDudo: 'เปิดถ้วยจับโกหก!', callExact: 'เป๊ะพอดี!', nextRound: 'รอบถัดไป',
     checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต',
     updates: 'หากต้องการอัปเดตแอปที่ติดตั้งไว้ ให้เลือก “ตรวจสอบและติดตั้งอัปเดต”',

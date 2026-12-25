@@ -8,6 +8,11 @@
   <meta name="description" content="Liar's Dice — anti-cheat SHA-256 Commit-Reveal dice bluffing duel with Bayesian Nash AI, study puzzles, endgame setup, and P2P rooms.">
   <title>Liar's Dice</title>
   <!-- web:head -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Liar's Dice — 防作弊吹牛骰">
+  <meta property="og:description" content="Anti-cheat SHA-256 Commit-Reveal Liar's Dice with exact Bayesian Nash AI (Lv.1–Lv.6), 8 probability study puzzles, custom endgame setup, and WebRTC P2P rooms.">
+  <meta property="og:url" content="https://peterkuo.github.io/liars-dice/">
+  <meta property="og:image" content="https://peterkuo.github.io/liars-dice/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/liars-dice/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/liars-dice/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/liars-dice/?lang=en">
@@ -106,6 +111,15 @@
           </div>
           <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
           <div id="resolutionBox" class="resolution-box" hidden></div>
+          <div class="table-share-row">
+            <button id="quickShareBtn" type="button" class="mini-btn share-pill-btn" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 5l7 7-7 7"/>
+                <path d="M21 12H10a7 7 0 0 0-7 7"/>
+              </svg>
+              <span data-text="shareApp">Share App</span>
+            </button>
+          </div>
         </div>
 
         <!-- My Cup -->
@@ -386,7 +400,8 @@
     <div id="shareQrBox" class="qr-box" aria-label="QR Code"></div>
     <input id="shareUrlInput" type="text" class="share-url" readonly dir="ltr">
     <div class="share-actions">
-      <button id="copyShareUrlBtn" type="button" class="btn-primary" data-text="copyLink">Copy Link</button>
+      <button id="nativeShareBtn" type="button" class="btn-primary" data-text="shareApp">Share App</button>
+      <button id="copyShareUrlBtn" type="button" class="ctrl-btn" data-text="copyLink">Copy Link</button>
       <button id="copyRecordBtn" type="button" class="ctrl-btn" data-text="copyRecord">Copy Record</button>
       <button id="downloadProofBtn" type="button" class="ctrl-btn primary-outline" data-text="proofBtn">Download Proof Image</button>
     </div>
@@ -441,7 +456,16 @@
     </div>
   </dialog>
 
+  <!-- Global Runtime Error Escape Hatch -->
+  <div id="fatalNotice" class="fatal-notice" role="alert" hidden>
+    <span data-text="errorTitle">Something went wrong.</span>
+    <div class="fatal-actions">
+      <button id="fatalResetBtn" type="button" class="mini-btn" data-text="errorReset">Reset settings</button>
+      <button id="fatalReloadBtn" type="button" class="mini-btn accent" data-text="errorReload">Reload</button>
+    </div>
+  </div>
+
   <!-- Top-layer Toast Popover -->
-  <div id="appToast" popover="manual" class="app-toast" role="status"></div>
+  <div id="appToast" popover="manual" class="app-toast" role="status" aria-live="polite"></div>
 </body>
 </html>

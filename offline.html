@@ -14,19 +14,42 @@
   --surface: #fbf9f3;
   --surface-2: #ece7da;
   --ink: #2c2a26;
-  --muted: #666156;
-  --primary: #38574a;
-  --primary-hover: #2d473c;
+  --muted: #575247;
+  --accent: #38574a;
+  --accent-hover: #2d473c;
+  --gold: #82571f;
   --danger: #a93b32;
   --danger-hover: #8d2f27;
-  --accent: #9a6b2f;
-  --border: #d8d1c2;
+  --line: #d8d1c2;
   --top-gap: 10px;
   --radius: 12px;
+  --tap-min: 44px;
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --border: var(--line);
+  --shadow-card: 0 1px 2px rgba(44, 42, 38, 0.05), 0 6px 18px rgba(44, 42, 38, 0.04);
 }
 
 * {
   box-sizing: border-box;
+}
+
+button, a, select, input, textarea, summary {
+  touch-action: manipulation;
+}
+
+:is(button, a, select, input, textarea, summary, [tabindex], .move-log li):focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 html, body {
@@ -106,11 +129,11 @@ html, body {
 .top-controls select {
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
   padding: 6px 8px;
   font-size: 0.85rem;
-  min-height: 36px;
+  min-height: var(--tap-min);
   min-width: 0;
 }
 
@@ -119,7 +142,7 @@ html, body {
 }
 
 #language {
-  min-width: 112px;
+  min-width: 108px;
   max-width: 140px;
 }
 
@@ -127,20 +150,28 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 9px;
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1rem;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
 .icon-btn:hover {
   background: var(--surface-2);
+  border-color: #c2b9a6;
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
 }
 
 /* Main Workspace: Desktop 2-column, Mobile 1-column */
@@ -189,22 +220,23 @@ html, body {
 
 .agreement-banner {
   background: #f5eedb;
-  border: 1px dashed var(--accent);
+  border: 1px dashed var(--gold);
   color: #5e3f14;
-  border-radius: 8px;
-  padding: 6px 10px;
+  border-radius: 9px;
+  padding: 7px 11px;
   font-size: 0.86rem;
 }
 
 /* Cup Cards */
 .cup-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px 12px;
+  padding: 11px 13px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  box-shadow: var(--shadow-card);
 }
 
 .cup-head {
@@ -243,8 +275,8 @@ html, body {
 .die {
   width: 48px;
   height: 48px;
-  border-radius: 10px;
-  background: #fffdf8;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #fffefb 0%, #f5f0e4 100%);
   border: 2px solid #c9c0ae;
   display: inline-flex;
   align-items: center;
@@ -252,26 +284,28 @@ html, body {
   font-size: 2rem;
   line-height: 1;
   user-select: none;
-  box-shadow: 0 2px 4px rgba(44, 42, 38, 0.08);
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  box-shadow: 0 2px 0 rgba(44, 42, 38, 0.12), 0 4px 10px rgba(44, 42, 38, 0.07);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
 
 .die.wild {
-  color: #b84032;
-  border-color: #d89a93;
+  color: var(--danger);
+  border-color: #d6948c;
+  background: linear-gradient(180deg, #fff9f8 0%, #f7eae8 100%);
 }
 
 .die.matched {
-  border-color: var(--primary);
-  background: #eaf3ee;
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #f3faf6 0%, #dfeee6 100%);
   transform: translateY(-2px);
 }
 
 .die.hidden-die {
-  background: var(--primary);
-  border-color: #273e34;
+  background: linear-gradient(180deg, #436657 0%, #2f4b3f 100%);
+  border-color: #243b31;
   color: #e4ede8;
   font-size: 1.25rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 0 rgba(36, 59, 49, 0.35);
 }
 
 .commit-hash {
@@ -286,9 +320,10 @@ html, body {
 /* Center Bid Table */
 .table-center {
   background: linear-gradient(180deg, #ece8dc 0%, #e4dfd0 100%);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 3px rgba(255, 253, 248, 0.45), inset 0 2px 8px rgba(44, 42, 38, 0.05);
   border-radius: var(--radius);
-  padding: 12px;
+  padding: 13px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -306,23 +341,24 @@ html, body {
 }
 
 .pure-tag {
-  background: #b84032;
+  background: var(--danger);
   color: #fff;
-  padding: 1px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 600;
 }
 
 .bid-display {
-  min-height: 44px;
+  min-height: 46px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 800;
-  color: var(--primary);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .bid-placeholder {
@@ -340,22 +376,49 @@ html, body {
 
 .resolution-box {
   background: var(--surface);
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  padding: 9px 11px;
   font-size: 0.88rem;
   text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-share-row {
+  display: flex;
+  justify-content: center;
+}
+
+.table-share-row:has(#quickShareBtn[hidden]) {
+  display: none;
+}
+
+.share-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--accent);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.share-pill-btn:hover {
+  background: #e1efe7;
 }
 
 /* Action Pad */
 .action-pad {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px 12px;
+  padding: 11px 13px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  box-shadow: var(--shadow-card);
 }
 
 .bid-picker {
@@ -379,21 +442,32 @@ html, body {
 }
 
 .step-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 9px;
+  border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.step-btn:hover:not(:disabled) {
+  background: #e2dccd;
+}
+
+.step-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .qty-val {
-  min-width: 28px;
+  min-width: 30px;
   text-align: center;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -401,36 +475,39 @@ html, body {
 .face-picker {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
+  gap: 5px;
   flex: 1;
-  min-width: 196px;
+  min-width: 240px;
 }
 
 .face-btn {
-  height: 40px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-height: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 9px;
+  border: 1px solid var(--line);
   background: var(--bg);
-  font-size: 1.45rem;
+  font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
   min-width: 0;
   padding: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
 }
 
 .face-btn[data-face="1"] {
-  color: #b84032;
+  color: var(--danger);
 }
 
 .face-btn.selected {
-  background: var(--primary);
+  background: var(--accent);
   color: #fff;
-  border-color: var(--primary);
+  border-color: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .primary-actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 8px;
 }
 
@@ -440,24 +517,34 @@ html, body {
   cursor: pointer;
   border: 1px solid transparent;
   min-width: 0;
+  min-height: var(--tap-min);
   white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.btn-primary:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-accent:active:not(:disabled),
+.ctrl-btn:active:not(:disabled),
+.mini-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: var(--accent);
   color: #fff;
-  padding: 11px 12px;
+  padding: 10px 14px;
   font-size: 0.94rem;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background: var(--accent-hover);
 }
 
 .btn-danger {
   background: var(--danger);
   color: #fff;
-  padding: 11px 12px;
+  padding: 10px 14px;
   font-size: 0.94rem;
 }
 
@@ -466,10 +553,14 @@ html, body {
 }
 
 .btn-accent {
-  background: var(--accent);
+  background: var(--gold);
   color: #fff;
-  padding: 11px 12px;
+  padding: 10px 14px;
   font-size: 0.94rem;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: #6d4819;
 }
 
 button:disabled {
@@ -480,18 +571,20 @@ button:disabled {
 /* Sidebar */
 .eval-panel {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px 12px;
+  padding: 11px 13px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  box-shadow: var(--shadow-card);
 }
 
 .eval-head {
   display: flex;
   justify-content: space-between;
   font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .eval-bar-track {
@@ -503,7 +596,7 @@ button:disabled {
 
 .eval-bar-fill {
   height: 100%;
-  background: var(--primary);
+  background: var(--accent);
   width: 50%;
   transition: width 0.2s ease;
 }
@@ -511,7 +604,7 @@ button:disabled {
 .eval-best {
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--accent);
 }
 
 .eval-extra {
@@ -521,12 +614,13 @@ button:disabled {
 
 .log-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 10px;
+  padding: 11px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  box-shadow: var(--shadow-card);
 }
 
 .log-head {
@@ -613,15 +707,19 @@ button:disabled {
 .mini-btn {
   background: var(--surface-2);
   color: var(--ink);
-  border-color: var(--border);
-  padding: 4px 9px;
-  font-size: 0.78rem;
+  border-color: var(--line);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.mini-btn[hidden] {
+  display: none;
 }
 
 .mini-btn.accent {
-  background: var(--primary);
+  background: var(--accent);
   color: #fff;
-  border-color: var(--primary);
+  border-color: var(--accent);
 }
 
 .mini-btn.danger {
@@ -721,13 +819,15 @@ dialog.modal::backdrop {
 }
 
 .close-btn, #close {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 9px;
+  border: 1px solid var(--line);
   background: var(--bg);
   color: var(--ink);
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   cursor: pointer;
 }
 
@@ -739,9 +839,10 @@ dialog.modal::backdrop {
 }
 
 .tab-btn {
-  padding: 7px 4px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-height: var(--tap-min);
+  padding: 8px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
   background: var(--bg);
   color: var(--ink);
   font-size: 0.82rem;
@@ -793,7 +894,15 @@ dialog.modal::backdrop {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  min-height: var(--tap-min);
   font-size: 0.9rem;
+}
+
+.field-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 .field-col {
@@ -806,10 +915,11 @@ dialog.modal::backdrop {
 .field-col input, .field-row select, .p2p-join-row input, .study-filter input, .study-filter select, .share-url, .io-area {
   background: var(--bg);
   color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px 9px;
-  font-size: 0.88rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 10px;
+  min-height: var(--tap-min);
+  font-size: 0.9rem;
 }
 
 .full {
@@ -900,12 +1010,14 @@ dialog.modal::backdrop {
 }
 
 .eg-die-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border-radius: 9px;
+  border: 1px solid var(--line);
   background: var(--surface);
-  font-size: 1.6rem;
+  font-size: 1.65rem;
   cursor: pointer;
 }
 
@@ -975,24 +1087,75 @@ dialog.modal::backdrop {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 12px;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
   border-radius: 9px;
-  background: var(--primary);
+  background: var(--accent);
   color: #fff;
   text-decoration: none;
   font-weight: 600;
 }
 
+.fatal-notice {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  margin: 0 auto;
+  max-width: 520px;
+  background: #fff8f6;
+  color: #6b1d17;
+  border: 1px solid #d9a09a;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(44, 42, 38, 0.16);
+  z-index: 60;
+}
+
+.fatal-notice[hidden] {
+  display: none;
+}
+
+.fatal-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .app-toast {
+  position: fixed;
+  inset: auto 16px calc(env(safe-area-inset-bottom, 0px) + 24px) 16px;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
   border: none;
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
-  padding: 8px 16px;
+  padding: 9px 18px;
   font-size: 0.86rem;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  margin: auto auto 24px auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.app-toast.visible,
+.app-toast:popover-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.app-toast[hidden] {
+  display: none;
 }
 
 /* Mobile Portrait (390x844) */
@@ -1008,13 +1171,16 @@ dialog.modal::backdrop {
     justify-content: flex-end;
   }
   #language {
-    min-width: 7.4rem;
+    min-width: 96px;
     flex: 1;
     max-width: 150px;
   }
   #levelSelect {
     flex: 1;
-    max-width: 135px;
+    max-width: 132px;
+  }
+  .face-picker {
+    min-width: 100%;
   }
   .die {
     width: 44px;
@@ -1087,6 +1253,15 @@ dialog.modal::backdrop {
           </div>
           <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
           <div id="resolutionBox" class="resolution-box" hidden></div>
+          <div class="table-share-row">
+            <button id="quickShareBtn" type="button" class="mini-btn share-pill-btn" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 5l7 7-7 7"/>
+                <path d="M21 12H10a7 7 0 0 0-7 7"/>
+              </svg>
+              <span data-text="shareApp">Share App</span>
+            </button>
+          </div>
         </div>
 
         <!-- My Cup -->
@@ -1367,7 +1542,8 @@ dialog.modal::backdrop {
     <div id="shareQrBox" class="qr-box" aria-label="QR Code"></div>
     <input id="shareUrlInput" type="text" class="share-url" readonly dir="ltr">
     <div class="share-actions">
-      <button id="copyShareUrlBtn" type="button" class="btn-primary" data-text="copyLink">Copy Link</button>
+      <button id="nativeShareBtn" type="button" class="btn-primary" data-text="shareApp">Share App</button>
+      <button id="copyShareUrlBtn" type="button" class="ctrl-btn" data-text="copyLink">Copy Link</button>
       <button id="copyRecordBtn" type="button" class="ctrl-btn" data-text="copyRecord">Copy Record</button>
       <button id="downloadProofBtn" type="button" class="ctrl-btn primary-outline" data-text="proofBtn">Download Proof Image</button>
     </div>
@@ -1421,10 +1597,19 @@ SOFTWARE.</pre></details>
     </div>
   </dialog>
 
+  <!-- Global Runtime Error Escape Hatch -->
+  <div id="fatalNotice" class="fatal-notice" role="alert" hidden>
+    <span data-text="errorTitle">Something went wrong.</span>
+    <div class="fatal-actions">
+      <button id="fatalResetBtn" type="button" class="mini-btn" data-text="errorReset">Reset settings</button>
+      <button id="fatalReloadBtn" type="button" class="mini-btn accent" data-text="errorReload">Reload</button>
+    </div>
+  </div>
+
   <!-- Top-layer Toast Popover -->
-  <div id="appToast" popover="manual" class="app-toast" role="status"></div>
+  <div id="appToast" popover="manual" class="app-toast" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1440,6 +1625,10 @@ const baseEn = {
   help: 'Help',
   close: 'Close',
   share: 'Share',
+  shareApp: 'Share App',
+  errorTitle: 'Something went wrong.',
+  errorReset: 'Reset settings',
+  errorReload: 'Reload',
   newGame: 'New Game',
   mode: 'Mode',
   undo: 'Undo',
@@ -1579,6 +1768,10 @@ const overrides = {
     help: '使用說明',
     close: '關閉',
     share: '分享',
+    shareApp: '分享給朋友',
+    errorTitle: '發生未預期錯誤。',
+    errorReset: '重設設定',
+    errorReload: '重新載入',
     newGame: '新一局',
     mode: '模式',
     undo: '悔棋',
@@ -1715,6 +1908,10 @@ const overrides = {
     help: '使用说明',
     close: '关闭',
     share: '分享',
+    shareApp: '分享给朋友',
+    errorTitle: '发生未预期错误。',
+    errorReset: '重设设置',
+    errorReload: '重新加载',
     newGame: '新一局',
     mode: '模式',
     undo: '悔棋',
@@ -1768,7 +1965,7 @@ const overrides = {
   },
   'ja': {
     name: '日本語', title: 'ライアーズダイス', language: '言語', auto: '自動', help: 'ヘルプ', close: '閉じる',
-    share: '共有', newGame: '新規対局', mode: 'モード', undo: '待った', forward: '進む', swap: '交代',
+    share: '共有', shareApp: 'アプリを共有', errorTitle: '問題が発生しました。', errorReset: '設定をリセット', errorReload: '再読み込み', newGame: '新規対局', mode: 'モード', undo: '待った', forward: '進む', swap: '交代',
     eval: '評価', aiMove: 'AIに任せる', placeBid: '宣言する', callDudo: 'ダウト！', callExact: 'ピッタリ！', nextRound: '次のラウンド',
     checkUpdate: '更新を確認してインストール',
     updates: 'ホーム画面版は「更新を確認してインストール」を押したときだけ更新されます。',
@@ -1780,7 +1977,7 @@ const overrides = {
   },
   'ko': {
     name: '한국어', title: '라이어스 다이스', language: '언어', auto: '자동', help: '도움말', close: '닫기',
-    share: '공유', newGame: '새 게임', mode: '모드', undo: '무르기', forward: '앞으로', swap: '교대',
+    share: '공유', shareApp: '앱 공유', errorTitle: '문제가 발생했습니다.', errorReset: '설정 초기화', errorReload: '새로 고침', newGame: '새 게임', mode: '모드', undo: '무르기', forward: '앞으로', swap: '교대',
     eval: '평가', aiMove: 'AI 수', placeBid: '베팅하기', callDudo: '거짓말!(도전)', callExact: '정확히 일치!', nextRound: '다음 라운드',
     checkUpdate: '업데이트 확인 및 설치',
     updates: '설치된 앱은 “업데이트 확인 및 설치”를 누를 때만 업데이트됩니다.',
@@ -1792,7 +1989,7 @@ const overrides = {
   },
   'es': {
     name: 'Español', title: 'Dado Mentiroso', language: 'Idioma', auto: 'Automático', help: 'Ayuda', close: 'Cerrar',
-    share: 'Compartir', newGame: 'Nueva partida', mode: 'Modo', undo: 'Deshacer', forward: 'Avanzar', swap: 'Cambiar',
+    share: 'Compartir', shareApp: 'Compartir app', errorTitle: 'Algo salió mal.', errorReset: 'Restablecer ajustes', errorReload: 'Recargar', newGame: 'Nueva partida', mode: 'Modo', undo: 'Deshacer', forward: 'Avanzar', swap: 'Cambiar',
     eval: 'Evaluar', aiMove: 'Jugada IA', placeBid: 'Apostar', callDudo: '¡Dudo!', callExact: '¡Exacto!', nextRound: 'Siguiente ronda',
     checkUpdate: 'Buscar e instalar actualizaciones',
     updates: 'Para actualizar la app instalada, pulsa “Buscar e instalar actualizaciones”.',
@@ -1804,7 +2001,7 @@ const overrides = {
   },
   'pt': {
     name: 'Português', title: 'Dado Mentiroso', language: 'Idioma', auto: 'Automático', help: 'Ajuda', close: 'Fechar',
-    share: 'Compartilhar', newGame: 'Novo jogo', mode: 'Modo', undo: 'Desfazer', forward: 'Avançar', swap: 'Trocar',
+    share: 'Compartilhar', shareApp: 'Compartilhar app', errorTitle: 'Algo deu errado.', errorReset: 'Redefinir ajustes', errorReload: 'Recarregar', newGame: 'Novo jogo', mode: 'Modo', undo: 'Desfazer', forward: 'Avançar', swap: 'Trocar',
     eval: 'Avaliar', aiMove: 'Lance IA', placeBid: 'Apostar', callDudo: 'Duvido!', callExact: 'Exato!', nextRound: 'Próxima rodada',
     checkUpdate: 'Verificar e instalar atualizações',
     updates: 'Para atualizar o app instalado, selecione “Verificar e instalar atualizações”.',
@@ -1816,7 +2013,7 @@ const overrides = {
   },
   'fr': {
     name: 'Français', title: 'Perudo / Dés Menteurs', language: 'Langue', auto: 'Automatique', help: 'Aide', close: 'Fermer',
-    share: 'Partager', newGame: 'Nouvelle partie', mode: 'Mode', undo: 'Annuler', forward: 'Avancer', swap: 'Échanger',
+    share: 'Partager', shareApp: 'Partager l’app', errorTitle: 'Une erreur est survenue.', errorReset: 'Réinitialiser', errorReload: 'Recharger', newGame: 'Nouvelle partie', mode: 'Mode', undo: 'Annuler', forward: 'Avancer', swap: 'Échanger',
     eval: 'Évaluer', aiMove: 'Coup IA', placeBid: 'Annoncer', callDudo: 'Dudo !', callExact: 'Calza !', nextRound: 'Manche suivante',
     checkUpdate: 'Vérifier et installer les mises à jour',
     updates: 'Pour mettre à jour l’app installée, cliquez sur « Vérifier et installer les mises à jour ».',
@@ -1828,7 +2025,7 @@ const overrides = {
   },
   'de': {
     name: 'Deutsch', title: 'Lügenwürfeln', language: 'Sprache', auto: 'Automatisch', help: 'Hilfe', close: 'Schließen',
-    share: 'Teilen', newGame: 'Neues Spiel', mode: 'Modus', undo: 'Zurück', forward: 'Vor', swap: 'Wechseln',
+    share: 'Teilen', shareApp: 'App teilen', errorTitle: 'Etwas ist schiefgelaufen.', errorReset: 'Zurücksetzen', errorReload: 'Neu laden', newGame: 'Neues Spiel', mode: 'Modus', undo: 'Zurück', forward: 'Vor', swap: 'Wechseln',
     eval: 'Bewerten', aiMove: 'KI-Zug', placeBid: 'Bieten', callDudo: 'Lüge!', callExact: 'Genau!', nextRound: 'Nächste Runde',
     checkUpdate: 'Updates suchen und installieren',
     updates: 'Für die installierte App „Updates suchen und installieren“ wählen.',
@@ -1840,7 +2037,7 @@ const overrides = {
   },
   'it': {
     name: 'Italiano', title: 'Dadi Bugiardi', language: 'Lingua', auto: 'Automatica', help: 'Aiuto', close: 'Chiudi',
-    share: 'Condividi', newGame: 'Nuova partita', mode: 'Modalità', undo: 'Annulla', forward: 'Avanti', swap: 'Scambia',
+    share: 'Condividi', shareApp: 'Condividi app', errorTitle: 'Qualcosa è andato storto.', errorReset: 'Ripristina impostazioni', errorReload: 'Ricarica', newGame: 'Nuova partita', mode: 'Modalità', undo: 'Annulla', forward: 'Avanti', swap: 'Scambia',
     eval: 'Valuta', aiMove: 'Mossa IA', placeBid: 'Dichiarazione', callDudo: 'Dubito!', callExact: 'Esatto!', nextRound: 'Prossimo turno',
     checkUpdate: 'Controlla e installa aggiornamenti',
     updates: 'Per aggiornare l’app installata, premi “Controlla e installa aggiornamenti”.',
@@ -1852,7 +2049,7 @@ const overrides = {
   },
   'ru': {
     name: 'Русский', title: 'Перудо', language: 'Язык', auto: 'Авто', help: 'Справка', close: 'Закрыть',
-    share: 'Поделиться', newGame: 'Новая игра', mode: 'Режим', undo: 'Отменить', forward: 'Вперёд', swap: 'Смена',
+    share: 'Поделиться', shareApp: 'Поделиться приложением', errorTitle: 'Что-то пошло не так.', errorReset: 'Сбросить настройки', errorReload: 'Перезагрузить', newGame: 'Новая игра', mode: 'Режим', undo: 'Отменить', forward: 'Вперёд', swap: 'Смена',
     eval: 'Оценка', aiMove: 'Ход ИИ', placeBid: 'Ставка', callDudo: 'Не верю!', callExact: 'Точно!', nextRound: 'Следующий раунд',
     checkUpdate: 'Проверить и установить обновления',
     updates: 'Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления».',
@@ -1864,7 +2061,7 @@ const overrides = {
   },
   'tr': {
     name: 'Türkçe', title: 'Yalancı Zar', language: 'Dil', auto: 'Otomatik', help: 'Yardım', close: 'Kapat',
-    share: 'Paylaş', newGame: 'Yeni Oyun', mode: 'Mod', undo: 'Geri Al', forward: 'İleri', swap: 'Değiştir',
+    share: 'Paylaş', shareApp: 'Uygulamayı Paylaş', errorTitle: 'Bir sorun oluştu.', errorReset: 'Ayarları sıfırla', errorReload: 'Yeniden yükle', newGame: 'Yeni Oyun', mode: 'Mod', undo: 'Geri Al', forward: 'İleri', swap: 'Değiştir',
     eval: 'Değerlendir', aiMove: 'YZ Hamlesi', placeBid: 'Teklif Ver', callDudo: 'Yalan!', callExact: 'Tam İsabet!', nextRound: 'Sonraki Tur',
     checkUpdate: 'Güncellemeleri denetle ve yükle',
     updates: 'Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğini kullanın.',
@@ -1876,7 +2073,7 @@ const overrides = {
   },
   'ar': {
     name: 'العربية', title: 'نرد الكذاب', language: 'اللغة', auto: 'تلقائي', help: 'مساعدة', close: 'إغلاق',
-    share: 'مشاركة', newGame: 'لعبة جديدة', mode: 'الوضع', undo: 'تراجع', forward: 'تقدم', swap: 'تبديل',
+    share: 'مشاركة', shareApp: 'مشاركة التطبيق', errorTitle: 'حدث خطأ ما.', errorReset: 'إعادة ضبط الإعدادات', errorReload: 'إعادة التحميل', newGame: 'لعبة جديدة', mode: 'الوضع', undo: 'تراجع', forward: 'تقدم', swap: 'تبديل',
     eval: 'تقييم', aiMove: 'نقلة الذكاء', placeBid: 'مزايدة', callDudo: 'تحدي!', callExact: 'مطابق تماماً!', nextRound: 'الجولة التالية',
     checkUpdate: 'التحقق من التحديثات وتثبيتها',
     updates: 'لتحديث التطبيق المثبت، اختر «التحقق من التحديثات وتثبيتها».',
@@ -1888,7 +2085,7 @@ const overrides = {
   },
   'hi': {
     name: 'हिन्दी', title: 'लायर्स डाइस', language: 'भाषा', auto: 'स्वतः', help: 'सहायता', close: 'बंद करें',
-    share: 'साझा करें', newGame: 'नया खेल', mode: 'मोड', undo: 'पूर्ववत', forward: 'आगे', swap: 'बदलें',
+    share: 'साझा करें', shareApp: 'ऐप साझा करें', errorTitle: 'कुछ गलत हो गया।', errorReset: 'सेटिंग रीसेट करें', errorReload: 'रीलोड करें', newGame: 'नया खेल', mode: 'मोड', undo: 'पूर्ववत', forward: 'आगे', swap: 'बदलें',
     eval: 'मूल्यांकन', aiMove: 'AI चाल', placeBid: 'बोली लगाएँ', callDudo: 'चुनौती!', callExact: 'सटीक!', nextRound: 'अगला दौर',
     checkUpdate: 'अपडेट जाँचें और इंस्टॉल करें',
     updates: 'इंस्टॉल ऐप को अपडेट करने के लिए “अपडेट जाँचें और इंस्टॉल करें” चुनें।',
@@ -1900,7 +2097,7 @@ const overrides = {
   },
   'bn': {
     name: 'বাংলা', title: 'লায়ার্স ডাইস', language: 'ভাষা', auto: 'স্বয়ংক্রিয়', help: 'সাহায্য', close: 'বন্ধ',
-    share: 'শেয়ার', newGame: 'নতুন খেলা', mode: 'মোড', undo: 'পূর্বাবস্থা', forward: 'এগিয়ে', swap: 'অদলবদল',
+    share: 'শেয়ার', shareApp: 'অ্যাপ শেয়ার করুন', errorTitle: 'কিছু ভুল হয়েছে।', errorReset: 'সেটিংস রিসেট', errorReload: 'রিলোড', newGame: 'নতুন খেলা', mode: 'মোড', undo: 'পূর্বাবস্থা', forward: 'এগিয়ে', swap: 'অদলবদল',
     eval: 'মূল্যায়ন', aiMove: 'AI চাল', placeBid: 'ডাক দিন', callDudo: 'চ্যালেঞ্জ!', callExact: 'হুবহু!', nextRound: 'পরের রাউন্ড',
     checkUpdate: 'আপডেট পরীক্ষা ও ইনস্টল করুন',
     updates: 'ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট পরীক্ষা ও ইনস্টল করুন” নির্বাচন করুন।',
@@ -1912,7 +2109,7 @@ const overrides = {
   },
   'id': {
     name: 'Bahasa Indonesia', title: 'Dadu Pembohong', language: 'Bahasa', auto: 'Otomatis', help: 'Bantuan', close: 'Tutup',
-    share: 'Bagikan', newGame: 'Permainan Baru', mode: 'Mode', undo: 'Urungkan', forward: 'Maju', swap: 'Tukar',
+    share: 'Bagikan', shareApp: 'Bagikan Aplikasi', errorTitle: 'Terjadi kesalahan.', errorReset: 'Reset pengaturan', errorReload: 'Muat ulang', newGame: 'Permainan Baru', mode: 'Mode', undo: 'Urungkan', forward: 'Maju', swap: 'Tukar',
     eval: 'Evaluasi', aiMove: 'Langkah AI', placeBid: 'Tawar', callDudo: 'Tantang!', callExact: 'Tepat!', nextRound: 'Ronde Berikutnya',
     checkUpdate: 'Periksa dan pasang pembaruan',
     updates: 'Untuk memperbarui aplikasi terpasang, pilih “Periksa dan pasang pembaruan”.',
@@ -1924,7 +2121,7 @@ const overrides = {
   },
   'vi': {
     name: 'Tiếng Việt', title: 'Xúc Xắc Nói Dối', language: 'Ngôn ngữ', auto: 'Tự động', help: 'Trợ giúp', close: 'Đóng',
-    share: 'Chia sẻ', newGame: 'Ván mới', mode: 'Chế độ', undo: 'Hoàn tác', forward: 'Tiến tới', swap: 'Đổi lượt',
+    share: 'Chia sẻ', shareApp: 'Chia sẻ ứng dụng', errorTitle: 'Đã xảy ra lỗi.', errorReset: 'Đặt lại cài đặt', errorReload: 'Tải lại', newGame: 'Ván mới', mode: 'Chế độ', undo: 'Hoàn tác', forward: 'Tiến tới', swap: 'Đổi lượt',
     eval: 'Đánh giá', aiMove: 'Nước AI', placeBid: 'Đặt cược', callDudo: 'Mở bát!', callExact: 'Chính xác!', nextRound: 'Vòng tiếp',
     checkUpdate: 'Kiểm tra và cài đặt cập nhật',
     updates: 'Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt cập nhật”.',
@@ -1936,7 +2133,7 @@ const overrides = {
   },
   'th': {
     name: 'ไทย', title: 'ลูกเต๋าโกหก', language: 'ภาษา', auto: 'อัตโนมัติ', help: 'ช่วยเหลือ', close: 'ปิด',
-    share: 'แชร์', newGame: 'เกมใหม่', mode: 'โหมด', undo: 'ย้อนกลับ', forward: 'ไปข้างหน้า', swap: 'สลับฝั่ง',
+    share: 'แชร์', shareApp: 'แชร์แอป', errorTitle: 'เกิดข้อผิดพลาด', errorReset: 'รีเซ็ตการตั้งค่า', errorReload: 'โหลดใหม่', newGame: 'เกมใหม่', mode: 'โหมด', undo: 'ย้อนกลับ', forward: 'ไปข้างหน้า', swap: 'สลับฝั่ง',
     eval: 'ประเมิน', aiMove: 'ให้ AI เดิน', placeBid: 'ขานแต้ม', callDudo: 'เปิดถ้วยจับโกหก!', callExact: 'เป๊ะพอดี!', nextRound: 'รอบถัดไป',
     checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต',
     updates: 'หากต้องการอัปเดตแอปที่ติดตั้งไว้ ให้เลือก “ตรวจสอบและติดตั้งอัปเดต”',
@@ -4551,6 +4748,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
 // Main UI & game controller for Liar's Dice (防作弊吹牛骰).
 (() => {
   const STORAGE_KEY = 'liars-dice:v1';
+  const STORAGE_SCHEMA_VERSION = 1;
+  const ALLOWED_ASSIST = new Set(['off', 'both', 'p0', 'p1']);
   const DICE_GLYPHS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
   const $ = id => document.getElementById(id);
@@ -4618,28 +4817,68 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
     const el = $('appToast');
     if (!el) return;
     el.textContent = msg;
+    el.hidden = false;
+    el.classList.add('visible');
     try {
       if (typeof el.showPopover === 'function') {
         if (el.matches(':popover-open')) el.hidePopover();
         el.showPopover();
-      } else {
-        el.hidden = false;
       }
-    } catch {
-      el.hidden = false;
-    }
+    } catch { /* fallback to fixed overlay */ }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
+      el.classList.remove('visible');
       try {
         if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) el.hidePopover();
-        else el.hidden = true;
-      } catch { el.hidden = true; }
-    }, 2200);
+      } catch { /* ignore */ }
+      el.hidden = true;
+    }, 1800);
+  }
+
+  function showFatalNotice() {
+    const box = $('fatalNotice');
+    if (box) box.hidden = false;
+  }
+
+  function resetToSafeState() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore storage errors */ }
+    const box = $('fatalNotice');
+    if (box) box.hidden = true;
+    mode = 'ai';
+    aiLevel = 4;
+    assistMode = 'off';
+    cupHidden = false;
+    if ($('levelSelect')) $('levelSelect').value = String(aiLevel);
+    if ($('agreementInput')) $('agreementInput').value = '';
+    try {
+      resetTimeline(LiarsEngine.createMatch());
+    } catch {
+      window.history.go(0);
+    }
+  }
+
+  function sanitizePrefs(rawObj) {
+    if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return null;
+    const lv = Number(rawObj.aiLevel);
+    const rules = rawObj.rules && typeof rawObj.rules === 'object'
+      ? LiarsEngine.normalizeRules(rawObj.rules)
+      : undefined;
+    return {
+      schemaVersion: STORAGE_SCHEMA_VERSION,
+      langPref: typeof rawObj.langPref === 'string' && (rawObj.langPref === 'auto' || messages[rawObj.langPref])
+        ? rawObj.langPref : 'auto',
+      aiLevel: Number.isInteger(lv) && lv >= 1 && lv <= 6 ? lv : 4,
+      assistMode: ALLOWED_ASSIST.has(rawObj.assistMode) ? rawObj.assistMode : 'off',
+      rules,
+      agreement: typeof rawObj.agreement === 'string' ? rawObj.agreement.slice(0, 120) : '',
+      snapshot: typeof rawObj.snapshot === 'string' ? rawObj.snapshot : null
+    };
   }
 
   function savePrefs() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: STORAGE_SCHEMA_VERSION,
         langPref,
         aiLevel,
         assistMode,
@@ -4647,14 +4886,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
         agreement: state ? state.agreement : '',
         snapshot: state && mode !== 'online' && mode !== 'spectate' ? LiarsEngine.encodeState(state) : null
       }));
-    } catch { /* ignore storage quota errors */ }
+    } catch { /* ignore storage quota or private-mode errors */ }
   }
 
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const clean = sanitizePrefs(parsed);
+      if (!clean) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+        return null;
+      }
+      return clean;
+    } catch {
+      try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+      return null;
+    }
   }
 
   // Language setup
@@ -4696,6 +4945,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
     }
     const sel = $('language');
     if (sel && sel.options[0]) sel.options[0].textContent = t('auto');
+    if ($('shareBtn')) {
+      $('shareBtn').setAttribute('aria-label', t('share'));
+      $('shareBtn').title = t('share');
+    }
+    if ($('help')) {
+      $('help').setAttribute('aria-label', t('help'));
+      $('help').title = t('help');
+    }
+    if ($('language')) $('language').setAttribute('aria-label', t('language'));
+    if ($('levelSelect')) $('levelSelect').setAttribute('aria-label', t('modeAi'));
+    if ($('qtyMinus')) $('qtyMinus').setAttribute('aria-label', t('bidQty') + ' -1');
+    if ($('qtyPlus')) $('qtyPlus').setAttribute('aria-label', t('bidQty') + ' +1');
+    for (const c of document.querySelectorAll('.close-btn, #close')) {
+      c.setAttribute('aria-label', t('close'));
+    }
     if ($('version') && typeof RELEASE !== 'undefined') $('version').textContent = RELEASE;
     renderAll();
   }
@@ -4928,6 +5192,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
     $('exactBtn').hidden = !r.allowExact;
     $('exactBtn').disabled = !canAct || !s.currentBid;
     $('nextRoundBtn').hidden = (s.phase !== 'round_over' || mode === 'spectate' || mode === 'study');
+    const qShare = $('quickShareBtn');
+    if (qShare) qShare.hidden = !((s.phase === 'round_over' || s.phase === 'game_over') && mode !== 'spectate');
     $('actionPad').hidden = (mode === 'spectate');
 
     // Study controls
@@ -5265,19 +5531,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
   }
 
   // Share, QR Code & Settlement Proof Canvas Image
-  function buildShareUrl() {
-    const base = location.origin === 'null' ? 'https://peterkuo.github.io/liars-dice/' : (location.origin + location.pathname);
+  function cleanShareUrl() {
+    const fallback = 'https://peterkuo.github.io/liars-dice/';
+    const isProd = location.origin === 'https://peterkuo.github.io';
+    const base = (location.origin === 'null' || location.protocol === 'file:' || isProd)
+      ? fallback
+      : (location.origin + location.pathname);
     if ((mode === 'online' || mode === 'spectate') && p2p.roomCode) {
       return base + '?room=' + encodeURIComponent(p2p.roomCode);
     }
-    const s = currentState();
-    if (s) {
-      const eg = encodeURIComponent(JSON.stringify({
-        h0: s.hands[0], h1: s.hands[1], st: s.turn, r: s.rules
-      }));
-      return base + '#eg=' + eg;
-    }
     return base;
+  }
+
+  function buildShareUrl() {
+    return cleanShareUrl();
+  }
+
+  function shareAppClean() {
+    const url = cleanShareUrl();
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title: t('title'), text: t('subtitle'), url }).catch(err => {
+        if (err && err.name === 'AbortError') return;
+        copyText(url);
+      });
+      return;
+    }
+    copyText(url);
   }
 
   function openShareDialog() {
@@ -5300,6 +5579,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
     canvas.width = 760;
     canvas.height = 460;
     const ctx = canvas.getContext('2d');
+    const maxW = canvas.width - 80;
     ctx.fillStyle = '#f4f1e8';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = '#38574a';
@@ -5308,35 +5588,37 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
 
     ctx.fillStyle = '#38574a';
     ctx.font = 'bold 30px system-ui, sans-serif';
-    ctx.fillText(t('title') + ' · ' + t('commitVerified'), 40, 68);
+    ctx.fillText(t('title') + ' · ' + t('commitVerified'), 40, 68, maxW);
 
     ctx.fillStyle = '#2c2a26';
     ctx.font = '20px system-ui, sans-serif';
     const agText = s.agreement ? ('📜 ' + s.agreement) : ('📜 ' + t('agreementLabel') + ': —');
-    ctx.fillText(agText, 40, 118);
+    ctx.fillText(agText, 40, 118, maxW);
 
     const statusLine = s.phase === 'game_over'
       ? ('🏆 Winner: ' + formatPlayerName(s.winner) + '  (' + s.diceCount[0] + ' : ' + s.diceCount[1] + ')')
       : ('Round ' + s.round + '  |  Dice: ' + s.diceCount[0] + ' : ' + s.diceCount[1]);
     ctx.font = 'bold 24px system-ui, sans-serif';
-    ctx.fillText(statusLine, 40, 170);
+    ctx.fillText(statusLine, 40, 170, maxW);
 
     ctx.font = '15px ui-monospace, monospace';
     ctx.fillStyle = '#555148';
-    ctx.fillText('Match ID: ' + s.matchId + '   Room: ' + s.roomCode, 40, 224);
-    ctx.fillText('P0 SHA-256: ' + (s.commits[0] || '').slice(0, 44) + '…', 40, 256);
-    ctx.fillText('P1 SHA-256: ' + (s.commits[1] || '').slice(0, 44) + '…', 40, 286);
-    ctx.fillText('Timestamp:  ' + new Date().toISOString(), 40, 324);
-    ctx.fillText('Protocol:   FIPS 180-4 SHA-256 Commit-Reveal (Zero-Tamper)', 40, 356);
+    ctx.fillText('Match ID: ' + s.matchId + '   Room: ' + s.roomCode, 40, 224, maxW);
+    ctx.fillText('P0 SHA-256: ' + (s.commits[0] || '').slice(0, 44) + '…', 40, 256, maxW);
+    ctx.fillText('P1 SHA-256: ' + (s.commits[1] || '').slice(0, 44) + '…', 40, 286, maxW);
+    ctx.fillText('Timestamp:  ' + new Date().toISOString(), 40, 324, maxW);
+    ctx.fillText('Protocol:   FIPS 180-4 SHA-256 Commit-Reveal (Zero-Tamper)', 40, 356, maxW);
 
     ctx.fillStyle = '#38574a';
     ctx.font = 'bold 16px system-ui, sans-serif';
-    ctx.fillText('by TaiOne · liars-dice ' + (typeof RELEASE !== 'undefined' ? RELEASE : ''), 40, 412);
+    ctx.fillText('by TaiOne · liars-dice ' + (typeof RELEASE !== 'undefined' ? RELEASE : ''), 40, 412, maxW);
 
     const a = document.createElement('a');
     a.setAttribute('href', canvas.toDataURL('image/png'));
     a.setAttribute('download', 'liars-dice-proof-' + s.matchId + '.png');
+    document.body.appendChild(a);
     a.click();
+    a.remove();
     showToast(t('proofBtn') + ' ✓');
   }
 
@@ -5754,10 +6036,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
     $('ioDownloadBtn').addEventListener('click', () => {
       const text = $('ioTextarea').value;
       const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.setAttribute('href', URL.createObjectURL(blob));
+      a.setAttribute('href', blobUrl);
       a.setAttribute('download', 'liars-dice-record.txt');
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
       showToast(t('ioDownload') + ' ✓');
     });
     $('ioImportBtn').addEventListener('click', () => {
@@ -5772,13 +6058,38 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
       }
     });
 
-    // Share dialog actions
+    // Share dialog & R053 direct share actions
+    if ($('quickShareBtn')) $('quickShareBtn').addEventListener('click', shareAppClean);
+    if ($('nativeShareBtn')) $('nativeShareBtn').addEventListener('click', shareAppClean);
     $('copyShareUrlBtn').addEventListener('click', () => copyText($('shareUrlInput').value));
     $('copyRecordBtn').addEventListener('click', () => {
       const s = currentState();
       if (s) copyText(LiarsEngine.encodeState(s));
     });
     $('downloadProofBtn').addEventListener('click', downloadProofImage);
+
+    // Error escape hatch actions
+    if ($('fatalResetBtn')) $('fatalResetBtn').addEventListener('click', resetToSafeState);
+    if ($('fatalReloadBtn')) $('fatalReloadBtn').addEventListener('click', () => window.history.go(0));
+
+    // Unified keyboard shortcuts: ? opens Help, Esc closes top open dialog
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      if (e.key === '?' && !typing) {
+        if (!document.querySelector('dialog[open]')) {
+          e.preventDefault();
+          $('helpDialog').showModal();
+        }
+      } else if (e.key === 'Escape') {
+        const openDialogs = document.querySelectorAll('dialog[open]');
+        if (openDialogs.length) {
+          e.preventDefault();
+          openDialogs[openDialogs.length - 1].close();
+        }
+      }
+    });
 
     // Consent dialog
     $('consentAcceptBtn').addEventListener('click', () => {
@@ -5804,11 +6115,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LiarsP2P;
   function fallbackCopy(str) {
     const ta = document.createElement('textarea');
     ta.value = str;
+    ta.readOnly = true;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
     document.body.appendChild(ta);
+    ta.setSelectionRange(0, str.length);
     ta.select();
     try { document.execCommand('copy'); showToast(t('copied')); } catch {}
     ta.remove();
   }
+
+  // Global runtime error escape hatch (filters harmless third-party / cancelled noise)
+  window.addEventListener('error', event => {
+    const msg = String(event && event.message || '');
+    const file = String(event && event.filename || '');
+    if (!msg || /ResizeObserver loop|Script error\.?$/i.test(msg)) return;
+    if (/^https?:\/\//i.test(file) && !file.startsWith(location.origin)) return;
+    showFatalNotice();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event && event.reason;
+    const name = reason && reason.name ? String(reason.name) : '';
+    const msg = reason && reason.message ? String(reason.message) : String(reason || '');
+    if (name === 'AbortError' || /PeerJS|ResizeObserver|network/i.test(msg)) return;
+    showFatalNotice();
+  });
 
   // Boot
   function init() {

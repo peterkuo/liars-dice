@@ -3,6 +3,8 @@
 // Main UI & game controller for Liar's Dice (防作弊吹牛骰).
 (() => {
   const STORAGE_KEY = 'liars-dice:v1';
+  const STORAGE_SCHEMA_VERSION = 1;
+  const ALLOWED_ASSIST = new Set(['off', 'both', 'p0', 'p1']);
   const DICE_GLYPHS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
   const $ = id => document.getElementById(id);
@@ -70,28 +72,68 @@
     const el = $('appToast');
     if (!el) return;
     el.textContent = msg;
+    el.hidden = false;
+    el.classList.add('visible');
     try {
       if (typeof el.showPopover === 'function') {
         if (el.matches(':popover-open')) el.hidePopover();
         el.showPopover();
-      } else {
-        el.hidden = false;
       }
-    } catch {
-      el.hidden = false;
-    }
+    } catch { /* fallback to fixed overlay */ }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
+      el.classList.remove('visible');
       try {
         if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) el.hidePopover();
-        else el.hidden = true;
-      } catch { el.hidden = true; }
-    }, 2200);
+      } catch { /* ignore */ }
+      el.hidden = true;
+    }, 1800);
+  }
+
+  function showFatalNotice() {
+    const box = $('fatalNotice');
+    if (box) box.hidden = false;
+  }
+
+  function resetToSafeState() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore storage errors */ }
+    const box = $('fatalNotice');
+    if (box) box.hidden = true;
+    mode = 'ai';
+    aiLevel = 4;
+    assistMode = 'off';
+    cupHidden = false;
+    if ($('levelSelect')) $('levelSelect').value = String(aiLevel);
+    if ($('agreementInput')) $('agreementInput').value = '';
+    try {
+      resetTimeline(LiarsEngine.createMatch());
+    } catch {
+      window.history.go(0);
+    }
+  }
+
+  function sanitizePrefs(rawObj) {
+    if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) return null;
+    const lv = Number(rawObj.aiLevel);
+    const rules = rawObj.rules && typeof rawObj.rules === 'object'
+      ? LiarsEngine.normalizeRules(rawObj.rules)
+      : undefined;
+    return {
+      schemaVersion: STORAGE_SCHEMA_VERSION,
+      langPref: typeof rawObj.langPref === 'string' && (rawObj.langPref === 'auto' || messages[rawObj.langPref])
+        ? rawObj.langPref : 'auto',
+      aiLevel: Number.isInteger(lv) && lv >= 1 && lv <= 6 ? lv : 4,
+      assistMode: ALLOWED_ASSIST.has(rawObj.assistMode) ? rawObj.assistMode : 'off',
+      rules,
+      agreement: typeof rawObj.agreement === 'string' ? rawObj.agreement.slice(0, 120) : '',
+      snapshot: typeof rawObj.snapshot === 'string' ? rawObj.snapshot : null
+    };
   }
 
   function savePrefs() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: STORAGE_SCHEMA_VERSION,
         langPref,
         aiLevel,
         assistMode,
@@ -99,14 +141,24 @@
         agreement: state ? state.agreement : '',
         snapshot: state && mode !== 'online' && mode !== 'spectate' ? LiarsEngine.encodeState(state) : null
       }));
-    } catch { /* ignore storage quota errors */ }
+    } catch { /* ignore storage quota or private-mode errors */ }
   }
 
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const clean = sanitizePrefs(parsed);
+      if (!clean) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+        return null;
+      }
+      return clean;
+    } catch {
+      try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+      return null;
+    }
   }
 
   // Language setup
@@ -148,6 +200,21 @@
     }
     const sel = $('language');
     if (sel && sel.options[0]) sel.options[0].textContent = t('auto');
+    if ($('shareBtn')) {
+      $('shareBtn').setAttribute('aria-label', t('share'));
+      $('shareBtn').title = t('share');
+    }
+    if ($('help')) {
+      $('help').setAttribute('aria-label', t('help'));
+      $('help').title = t('help');
+    }
+    if ($('language')) $('language').setAttribute('aria-label', t('language'));
+    if ($('levelSelect')) $('levelSelect').setAttribute('aria-label', t('modeAi'));
+    if ($('qtyMinus')) $('qtyMinus').setAttribute('aria-label', t('bidQty') + ' -1');
+    if ($('qtyPlus')) $('qtyPlus').setAttribute('aria-label', t('bidQty') + ' +1');
+    for (const c of document.querySelectorAll('.close-btn, #close')) {
+      c.setAttribute('aria-label', t('close'));
+    }
     if ($('version') && typeof RELEASE !== 'undefined') $('version').textContent = RELEASE;
     renderAll();
   }
@@ -380,6 +447,8 @@
     $('exactBtn').hidden = !r.allowExact;
     $('exactBtn').disabled = !canAct || !s.currentBid;
     $('nextRoundBtn').hidden = (s.phase !== 'round_over' || mode === 'spectate' || mode === 'study');
+    const qShare = $('quickShareBtn');
+    if (qShare) qShare.hidden = !((s.phase === 'round_over' || s.phase === 'game_over') && mode !== 'spectate');
     $('actionPad').hidden = (mode === 'spectate');
 
     // Study controls
@@ -717,19 +786,32 @@
   }
 
   // Share, QR Code & Settlement Proof Canvas Image
-  function buildShareUrl() {
-    const base = location.origin === 'null' ? 'https://peterkuo.github.io/liars-dice/' : (location.origin + location.pathname);
+  function cleanShareUrl() {
+    const fallback = 'https://peterkuo.github.io/liars-dice/';
+    const isProd = location.origin === 'https://peterkuo.github.io';
+    const base = (location.origin === 'null' || location.protocol === 'file:' || isProd)
+      ? fallback
+      : (location.origin + location.pathname);
     if ((mode === 'online' || mode === 'spectate') && p2p.roomCode) {
       return base + '?room=' + encodeURIComponent(p2p.roomCode);
     }
-    const s = currentState();
-    if (s) {
-      const eg = encodeURIComponent(JSON.stringify({
-        h0: s.hands[0], h1: s.hands[1], st: s.turn, r: s.rules
-      }));
-      return base + '#eg=' + eg;
-    }
     return base;
+  }
+
+  function buildShareUrl() {
+    return cleanShareUrl();
+  }
+
+  function shareAppClean() {
+    const url = cleanShareUrl();
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title: t('title'), text: t('subtitle'), url }).catch(err => {
+        if (err && err.name === 'AbortError') return;
+        copyText(url);
+      });
+      return;
+    }
+    copyText(url);
   }
 
   function openShareDialog() {
@@ -752,6 +834,7 @@
     canvas.width = 760;
     canvas.height = 460;
     const ctx = canvas.getContext('2d');
+    const maxW = canvas.width - 80;
     ctx.fillStyle = '#f4f1e8';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = '#38574a';
@@ -760,35 +843,37 @@
 
     ctx.fillStyle = '#38574a';
     ctx.font = 'bold 30px system-ui, sans-serif';
-    ctx.fillText(t('title') + ' · ' + t('commitVerified'), 40, 68);
+    ctx.fillText(t('title') + ' · ' + t('commitVerified'), 40, 68, maxW);
 
     ctx.fillStyle = '#2c2a26';
     ctx.font = '20px system-ui, sans-serif';
     const agText = s.agreement ? ('📜 ' + s.agreement) : ('📜 ' + t('agreementLabel') + ': —');
-    ctx.fillText(agText, 40, 118);
+    ctx.fillText(agText, 40, 118, maxW);
 
     const statusLine = s.phase === 'game_over'
       ? ('🏆 Winner: ' + formatPlayerName(s.winner) + '  (' + s.diceCount[0] + ' : ' + s.diceCount[1] + ')')
       : ('Round ' + s.round + '  |  Dice: ' + s.diceCount[0] + ' : ' + s.diceCount[1]);
     ctx.font = 'bold 24px system-ui, sans-serif';
-    ctx.fillText(statusLine, 40, 170);
+    ctx.fillText(statusLine, 40, 170, maxW);
 
     ctx.font = '15px ui-monospace, monospace';
     ctx.fillStyle = '#555148';
-    ctx.fillText('Match ID: ' + s.matchId + '   Room: ' + s.roomCode, 40, 224);
-    ctx.fillText('P0 SHA-256: ' + (s.commits[0] || '').slice(0, 44) + '…', 40, 256);
-    ctx.fillText('P1 SHA-256: ' + (s.commits[1] || '').slice(0, 44) + '…', 40, 286);
-    ctx.fillText('Timestamp:  ' + new Date().toISOString(), 40, 324);
-    ctx.fillText('Protocol:   FIPS 180-4 SHA-256 Commit-Reveal (Zero-Tamper)', 40, 356);
+    ctx.fillText('Match ID: ' + s.matchId + '   Room: ' + s.roomCode, 40, 224, maxW);
+    ctx.fillText('P0 SHA-256: ' + (s.commits[0] || '').slice(0, 44) + '…', 40, 256, maxW);
+    ctx.fillText('P1 SHA-256: ' + (s.commits[1] || '').slice(0, 44) + '…', 40, 286, maxW);
+    ctx.fillText('Timestamp:  ' + new Date().toISOString(), 40, 324, maxW);
+    ctx.fillText('Protocol:   FIPS 180-4 SHA-256 Commit-Reveal (Zero-Tamper)', 40, 356, maxW);
 
     ctx.fillStyle = '#38574a';
     ctx.font = 'bold 16px system-ui, sans-serif';
-    ctx.fillText('by TaiOne · liars-dice ' + (typeof RELEASE !== 'undefined' ? RELEASE : ''), 40, 412);
+    ctx.fillText('by TaiOne · liars-dice ' + (typeof RELEASE !== 'undefined' ? RELEASE : ''), 40, 412, maxW);
 
     const a = document.createElement('a');
     a.setAttribute('href', canvas.toDataURL('image/png'));
     a.setAttribute('download', 'liars-dice-proof-' + s.matchId + '.png');
+    document.body.appendChild(a);
     a.click();
+    a.remove();
     showToast(t('proofBtn') + ' ✓');
   }
 
@@ -1206,10 +1291,14 @@
     $('ioDownloadBtn').addEventListener('click', () => {
       const text = $('ioTextarea').value;
       const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.setAttribute('href', URL.createObjectURL(blob));
+      a.setAttribute('href', blobUrl);
       a.setAttribute('download', 'liars-dice-record.txt');
+      document.body.appendChild(a);
       a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
       showToast(t('ioDownload') + ' ✓');
     });
     $('ioImportBtn').addEventListener('click', () => {
@@ -1224,13 +1313,38 @@
       }
     });
 
-    // Share dialog actions
+    // Share dialog & R053 direct share actions
+    if ($('quickShareBtn')) $('quickShareBtn').addEventListener('click', shareAppClean);
+    if ($('nativeShareBtn')) $('nativeShareBtn').addEventListener('click', shareAppClean);
     $('copyShareUrlBtn').addEventListener('click', () => copyText($('shareUrlInput').value));
     $('copyRecordBtn').addEventListener('click', () => {
       const s = currentState();
       if (s) copyText(LiarsEngine.encodeState(s));
     });
     $('downloadProofBtn').addEventListener('click', downloadProofImage);
+
+    // Error escape hatch actions
+    if ($('fatalResetBtn')) $('fatalResetBtn').addEventListener('click', resetToSafeState);
+    if ($('fatalReloadBtn')) $('fatalReloadBtn').addEventListener('click', () => window.history.go(0));
+
+    // Unified keyboard shortcuts: ? opens Help, Esc closes top open dialog
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      if (e.key === '?' && !typing) {
+        if (!document.querySelector('dialog[open]')) {
+          e.preventDefault();
+          $('helpDialog').showModal();
+        }
+      } else if (e.key === 'Escape') {
+        const openDialogs = document.querySelectorAll('dialog[open]');
+        if (openDialogs.length) {
+          e.preventDefault();
+          openDialogs[openDialogs.length - 1].close();
+        }
+      }
+    });
 
     // Consent dialog
     $('consentAcceptBtn').addEventListener('click', () => {
@@ -1256,11 +1370,30 @@
   function fallbackCopy(str) {
     const ta = document.createElement('textarea');
     ta.value = str;
+    ta.readOnly = true;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
     document.body.appendChild(ta);
+    ta.setSelectionRange(0, str.length);
     ta.select();
     try { document.execCommand('copy'); showToast(t('copied')); } catch {}
     ta.remove();
   }
+
+  // Global runtime error escape hatch (filters harmless third-party / cancelled noise)
+  window.addEventListener('error', event => {
+    const msg = String(event && event.message || '');
+    const file = String(event && event.filename || '');
+    if (!msg || /ResizeObserver loop|Script error\.?$/i.test(msg)) return;
+    if (/^https?:\/\//i.test(file) && !file.startsWith(location.origin)) return;
+    showFatalNotice();
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const reason = event && event.reason;
+    const name = reason && reason.name ? String(reason.name) : '';
+    const msg = reason && reason.message ? String(reason.message) : String(reason || '');
+    if (name === 'AbortError' || /PeerJS|ResizeObserver|network/i.test(msg)) return;
+    showFatalNotice();
+  });
 
   // Boot
   function init() {
