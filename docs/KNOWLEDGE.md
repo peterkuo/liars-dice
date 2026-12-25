@@ -13,4 +13,4 @@
 - **語系偵測順序**：`locales.js` 的 `matchLanguage` 須先判 script（`hant`/`hans`）再判 region（`cn`/`tw`），且 `detectLanguage` 僅核對首選語系不退回次選語系，以通過 `verify.mjs`。
 
 ## 📥 第三層：近期討論收件區
-- 2026-12-25：v001 初版完成、通過 6 道品質驗收與 2,600 局 L1–L6 校準，待使用者試玩驗收後決定是否發布。
+- 2026-12-25：v001 完成發布核對（補齊 `sitemap.xml`、`robots.txt`、`canonical`/`hreflang`、R042 `by TaiOne` 與 `#directoryLink`、`tools/directory-summaries.json`、README/RIGHTS 並移除區網 IP），已建倉 `peterkuo/liars-dice` 並部署 GitHub Pages，登記 Local 清單；`webApps` 公開目錄首次新增與本機 DNS 恢復後之線上讀回待續。

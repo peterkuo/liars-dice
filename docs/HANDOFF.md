@@ -31,25 +31,28 @@
 - 單檔離線版：`node tools/offline.mjs`（已產製並通過 `verify.mjs`）
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- 發布作業進行中（2026-12-25）：準備本機 Git 提交、Local 登記、GitHub 建倉與 Pages 部署、公開目錄同步。
+- **Local 測試清單（`webapp-kit/catalog.local` 與 `webApps.html`）**：**已登記並刷新**（`liars-dice: 防作弊吹牛骰`，無殘留 4211 預覽服務）。
+- **GitHub 公開目錄（`webApps`）**：**待補首次新增列**。目前 `webApps` 寫入鎖由多案排隊且本機 DNS 解析 `peterkuo.github.io` 逾時，無法完成 `webApps` 推送後的線上讀回與 R044 `sitemap-sync.mjs` 驗證；另 `pr-showcase-build` 亦排隊中，建議待連線恢復及 `webApps` 佇列清空後，依 `tools/directory-names.json` 與 `tools/directory-summaries.json`（並於 `directory-view.js` 的 `twoPlayer`、`app.js` 的 `searchTerms`、`locales.js` 的 `appN`/`summaryN`、`README.md` 與 `tools/verify.mjs` 數量）補登並發布。
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 目標儲存庫：`https://github.com/peterkuo/liars-dice`（public，`main` 根目錄 `/`）
+- 儲存庫：`https://github.com/peterkuo/liars-dice`（public，`main` 根目錄 `/`）
 - 正式網址：`https://peterkuo.github.io/liars-dice/`
+- 首次發布提交：`669d57152eaf9941c7fd8d51c3f46cf77189eab1`（GitHub Pages 部署 ID `8832865221`，建置 `built`、狀態 `success`，`https_enforced: true`）
 
 ## 如何查核線上版本與本機待發布內容
-- `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對雜湊；查核 `https://peterkuo.github.io/liars-dice/version.js` 與 `gh api repos/peterkuo/liars-dice/pages`。
+- `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對雜湊；查核 `gh api repos/peterkuo/liars-dice/pages`、`gh api repos/peterkuo/liars-dice/pages/builds?per_page=1` 及正式網址 `https://peterkuo.github.io/liars-dice/version.js`。
 
 ## 統計、搜尋驗證及索引狀態
-- GoatCounter：`site.js` 固定路徑 `/liars-dice/`（`https://taione.goatcounter.com/count`），僅正式站連線開啟時送出一次。
-- `sitemap.xml`（19 網址）、`robots.txt`、`canonical` 與 19 組 `hreflang` 已就緒；主站 `sitemap-index.xml` 將於 `webApps` 新增收錄後經 R044 自動更新。
+- GoatCounter：`site.js` 固定路徑 `/liars-dice/`（`https://taione.goatcounter.com/count`），僅正式站連線開啟時送出一次（待本機網路可直連 `peterkuo.github.io` 後實測載入／送出與後台入帳）。
+- `sitemap.xml`（19 網址）、`robots.txt`、`canonical` 與 19 組 `hreflang` 已隨 `v001` 部署；主站 `sitemap-index.xml` 將於 `webApps` 首次新增收錄後經 R044 自動更新。
 - Google Search Console：尚未提交驗證（另案確認）。
 
 ## 已測項目與結果、實機待測項目
 - 詳見 [AUDIT_REPORT.md](file:///C:/projects/webApp/liars-dice/AUDIT_REPORT.md)：6 道品質驗收、2,600 局 L1–L6 校準與 `1280×800`＋`390×844` 雙視窗實機瀏覽器 E2E 全部 PASS。
 - 2026-12-25 補齊後複驗：`node tools/offline.mjs`、`node --test tools/verify.mjs`（18/18 PASS）、XML/18 語系簡介/無重複 `id`/JS 語法／機密與區網 IP 掃描全過。
+- 待外部連線複驗：本機目前 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` / `2001:b000:1a0:3505:202:39:62:15d` 導致 HTTPS 連線逾時（`webApps` 亦同），故正式站 HTTP 內容讀回尚未於本機完成；GitHub API 已確認 `build=built`、`deployment=success`。
 - 實機待測：雙手機掃碼 PeerJS 跨網實機 P2P 連線與觀戰。
 
 ## 已知限制與下一步
 - 非 `en`/`zh-TW`/`zh-CN` 的長篇說明與歷史版本文字目前退回英文（後續可補強翻譯）。
-- 完成本輪 GitHub Pages 部署與 `webApps` 目錄同步後更新本檔狀態。
+- 下一步：待本機網路可連通 `peterkuo.github.io` 且 `webApps` 鎖清空後，補做正式站實機／HTTP 讀回驗證，並完成 `webApps` 首次新增收錄。
