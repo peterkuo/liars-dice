@@ -214,6 +214,25 @@ html, body {
   border-radius: 9px;
   padding: 7px 11px;
   font-size: 0.86rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agreement-banner[hidden] {
+  display: none;
+}
+
+.tag-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
 }
 
 /* Cup Cards */
@@ -267,18 +286,46 @@ html, body {
   border-radius: 11px;
   background: linear-gradient(180deg, #fffefb 0%, #f5f0e4 100%);
   border: 2px solid #c9c0ae;
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
   line-height: 1;
   user-select: none;
   box-shadow: 0 2px 0 rgba(44, 42, 38, 0.12), 0 4px 10px rgba(44, 42, 38, 0.07);
   transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
 
+.die-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+  fill: currentColor;
+}
+
+.die-svg-inline {
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+  vertical-align: -5px;
+  fill: currentColor;
+  border-radius: 6px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  padding: 1px;
+}
+
+.die-svg-inline.ace {
+  color: var(--danger);
+  border-color: #d6948c;
+}
+
+.die.ace,
 .die.wild {
   color: var(--danger);
+}
+
+.die.wild {
   border-color: #d6948c;
   background: linear-gradient(180deg, #fff9f8 0%, #f7eae8 100%);
 }
@@ -304,6 +351,12 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.commit-hash[hidden],
+.commit-pill[hidden],
+.bid-picker[hidden] {
+  display: none;
 }
 
 /* Center Bid Table */
@@ -475,12 +528,20 @@ html, body {
   border-radius: 9px;
   border: 1px solid var(--line);
   background: var(--bg);
-  font-size: 1.5rem;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
   cursor: pointer;
   min-width: 0;
   padding: 0;
   transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.face-btn .die-svg {
+  width: 30px;
+  height: 30px;
 }
 
 .face-btn[data-face="1"] {
@@ -492,6 +553,10 @@ html, body {
   color: #fff;
   border-color: var(--accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.primary-actions button[hidden] {
+  display: none;
 }
 
 .primary-actions {
@@ -901,6 +966,13 @@ dialog.modal::backdrop {
   font-size: 0.88rem;
 }
 
+.field-hint {
+  margin: -6px 0 2px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
 .field-col input, .field-row select, .p2p-join-row input, .study-filter input, .study-filter select, .share-url, .io-area {
   background: var(--bg);
   color: var(--ink);
@@ -1006,8 +1078,21 @@ dialog.modal::backdrop {
   border-radius: 9px;
   border: 1px solid var(--line);
   background: var(--surface);
-  font-size: 1.65rem;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   cursor: pointer;
+}
+
+.eg-die-btn.ace {
+  color: var(--danger);
+}
+
+.eg-die-btn .die-svg {
+  width: 30px;
+  height: 30px;
 }
 
 .eg-actions, .io-actions, .share-actions, .consent-actions {
@@ -1174,7 +1259,10 @@ dialog.modal::backdrop {
   .die {
     width: 44px;
     height: 44px;
-    font-size: 1.85rem;
+  }
+  .die .die-svg {
+    width: 30px;
+    height: 30px;
   }
   .move-log {
     max-height: 160px;

@@ -1,7 +1,7 @@
 # 專案交接（`liars-dice`）
 
 ## 目標與使用情境
-- 獨立靜態 Web App「防作弊吹牛骰（`liars-dice`）」，現行版本 **`v002`**，MIT 授權，對齊 `TWO-PLAYER-GAME-SPEC.md` 棋類憲法、`xiangqi` 暖米白＋深松綠介面，以及 `webapp-kit` 最新規範 `d6540e5`。
+- 獨立靜態 Web App「防作弊吹牛骰（`liars-dice`）」，現行版本 **`v003`**，MIT 授權，對齊 `TWO-PLAYER-GAME-SPEC.md` 棋類憲法、`xiangqi` 暖米白＋深松綠介面，以及 `webapp-kit` 最新規範 `d6540e5`。
 
 ## 使用者已確認的偏好、專案例外及原因
 - **規則預設**：開局 5 顆骰、1 點萬能、經典減半／翻倍破齋（`☰ 模式` 提供純點、台式同量破齋、開局骰數 3–6 與 Exact 剛好命中開關），並支援開局約定條款與願賭服輸結算證明圖。
@@ -22,7 +22,13 @@
 - 本機設定與戰況存於 `localStorage`（鍵值 `liars-dice:v1`，帶 `schemaVersion: 1` 與損毀 JSON 降級）；PWA 離線快取見 `sw.js`。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- `node tools/offline.mjs` 產製 `offline.html`（已重建至 `v002`），零外部連結／統計／更新器；授權見 `LICENSE` 與 `docs/RIGHTS.md`。
+- `node tools/offline.mjs` 產製 `offline.html`（已重建至 `v003`），零外部連結／統計／更新器；授權見 `LICENSE` 與 `docs/RIGHTS.md`。
+
+## 本次修繕摘要（2026-12-26 · `v003` 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）
+- ✅ **P0 P2P 整合斷層修復**：`app.js` `handleP2PPacket` 補齊 `next_round` 接收處理（同步 `startNextRound`、重骰並送出新局 `commit`）；`performAction` 送出 `dudo`/`exact` 時記錄 `p2p.pendingShowdown` 確保雙端一致結算；`round_over`/`game_over` 揭牌後禁用 P2P 悔棋（含拒絕過期 `undo_req`）。
+- ✅ **P0 操作盤與終局動線**：`round_over` 隱藏叫點盤與停用按鈕只留大顆 `#nextRoundBtn`；`game_over` 直接於 `.primary-actions` 顯示 `#rematchBtn`（「再來一局」）免手機捲動找 `#newGameBtn`；`#qtyMinus`/`#qtyPlus` 依 `minBidForFace`/`totalDice` 夾緊與停用；`Local 2P` 停用無實質作用的 `#swapBtn`；`#moveLog` 點選回看 AI 回合補觸發 `maybeTriggerAI()`；對局進行中按 `#newGameBtn` 採 3 秒雙擊防誤觸（R099）。
+- ✅ **P1 視覺跳級與去噪**：全面以極簡內聯 SVG 圓點骰面取代 Unicode `⚀–⚅`（含雙方骰盅、叫點盤、中央叫點、結算列與殘局編輯器）；移除 `app.js` 動態拼接之 `📜🏆👁⚡` 系統 Emoji 改為純文字徽章；單機模式隱藏 `#commitBadge`、`#oppCommitText`、`#myCommitText`。
+- ✅ **P1 傳播鉤子、桌面快捷鍵與規則說明**：結算 `#quickShareBtn` 升級為「分享戰果／證明圖」（帶比分、約定條款與驗證摘要，降級開證明圖對話框）；補齊桌面鍵盤快捷鍵（`1–6` 選點、`↑/↓`/`+/-` 調量、`Enter` 叫點／換局／再來一局、`D` 抓吹牛、`E` 剛好命中）；`#rulePureSelect` 下方即時顯示白話規則說明；`Study` 猜謎 Toast 納入 18 語系。
 
 ## 本次更新的通用偏好與範本同步狀態（2026-12-25 · `webapp-kit d6540e5`）
 - ✅ 四層 `docs/KNOWLEDGE.md`（≤ 150 行，保留憲法與技術真相）
@@ -54,10 +60,10 @@
 - `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對雜湊；查核 `https://peterkuo.github.io/liars-dice/version.js` 或 `node tools/smoke.mjs --url "https://peterkuo.github.io/liars-dice/"`。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：**18/18 PASS**
+- `node --test tools/verify.mjs`：**18/18 PASS**（`v003` + `offline.html`）
 - `node tools/audit-gates.mjs`：**ALL PASS**（4,331 局 / 568,830 次差分檢查、零洩漏、NIST SHA-256、12/12 Mutation Killed、P2P 故障注入）
-- `node tools/calibrate-levels.mjs`：**ALL PASS**（2,600 局，`85.2% / 83.5% / 68.7% / 78.1% / 78.3%`，P95 `0.02–0.04 ms`）
-- 無頭 Edge CDP E2E（暫存腳本測畢已刪）：桌面 `1280×800` 與手機 `390×844` 皆 **0 console.error、0 pageerror、0 HTTP>=400、0 外部執行期請求、0 水平溢位（390/390）、所有主要觸控目標 ≥ 44×44px**；`zh-TW` 切換、叫點＋AI 回應、`◎ 評估`、QR `<svg>` `180×180`、R053 乾淨分享＋1.8s Toast 無抖動、`?` 開說明、`Esc` 關彈窗、歷史版本 `v001` 展開、`localStorage` `schemaVersion: 1` 重整還原、損毀 JSON 降級、錯誤逃生出口 `#fatalNotice` 重設、結算 `#quickShareBtn`、`offline.html` (`file://`) 全數 PASS。
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs liars-dice`：**PASS**（0 error）
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs liars-dice`：**PASS 5/5 gates**
 - 實機待測：雙手機掃碼 PeerJS 跨網實機 P2P 連線與觀戰。
 
 ## 已知限制與下一步

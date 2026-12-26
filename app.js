@@ -5,7 +5,31 @@
   const STORAGE_KEY = 'liars-dice:v1';
   const STORAGE_SCHEMA_VERSION = 1;
   const ALLOWED_ASSIST = new Set(['off', 'both', 'p0', 'p1']);
-  const DICE_GLYPHS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  const DIE_PIPS = {
+    1: [[18, 18, 4.6]],
+    2: [[10.5, 10.5, 3.4], [25.5, 25.5, 3.4]],
+    3: [[10, 10, 3.3], [18, 18, 3.3], [26, 26, 3.3]],
+    4: [[10.5, 10.5, 3.3], [25.5, 10.5, 3.3], [10.5, 25.5, 3.3], [25.5, 25.5, 3.3]],
+    5: [[10, 10, 3.1], [26, 10, 3.1], [18, 18, 3.1], [10, 26, 3.1], [26, 26, 3.1]],
+    6: [[10.5, 9.5, 3.0], [25.5, 9.5, 3.0], [10.5, 18, 3.0], [25.5, 18, 3.0], [10.5, 26.5, 3.0], [25.5, 26.5, 3.0]]
+  };
+
+  function makeDieSvg(face, inline) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 36 36');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', inline ? ('die-svg-inline' + (face === 1 ? ' ace' : '')) : 'die-svg');
+    const pips = DIE_PIPS[face] || DIE_PIPS[1];
+    for (let i = 0; i < pips.length; i++) {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', String(pips[i][0]));
+      c.setAttribute('cy', String(pips[i][1]));
+      c.setAttribute('r', String(pips[i][2]));
+      svg.appendChild(c);
+    }
+    return svg;
+  }
 
   const $ = id => document.getElementById(id);
 
@@ -53,6 +77,7 @@
   let aiTimer = null;
   let toastTimer = null;
   let pendingConsent = null;
+  let newGameConfirmUntil = 0;
 
   function t(key) {
     return (messages[lang] && messages[lang][key]) || messages.en[key] || key;
@@ -216,6 +241,7 @@
       c.setAttribute('aria-label', t('close'));
     }
     if ($('version') && typeof RELEASE !== 'undefined') $('version').textContent = RELEASE;
+    updatePureHint();
     renderAll();
   }
 
@@ -300,7 +326,9 @@
         span.classList.add('hidden-die');
         span.textContent = '?';
       } else {
-        span.textContent = DICE_GLYPHS[d] || String(d);
+        span.setAttribute('aria-label', String(d));
+        span.appendChild(makeDieSvg(d, false));
+        if (d === 1) span.classList.add('ace');
         const wild = LiarsEngine.isWildActive(rules, pureActive, matchedFace || 2);
         if (d === 1 && rules.wildOnes && !pureActive) span.classList.add('wild');
         if (matchedFace && (d === matchedFace || (wild && d === 1))) span.classList.add('matched');
@@ -316,12 +344,14 @@
   }
 
   function formatBidShort(qty, face) {
-    return qty + '×' + (DICE_GLYPHS[face] || face);
+    return qty + ' × ' + face;
   }
 
   function renderAll() {
     const s = currentState();
     if (!s) return;
+
+    const isP2PMode = mode === 'online' || mode === 'spectate';
 
     // Mode badge
     const badgeMap = { ai: 'modeAi', local: 'modeLocal', online: 'modeOnline', spectate: 'modeSpectate', study: 'modeStudy' };
@@ -337,11 +367,12 @@
     if (r.allowExact) parts.push(t('exactOn'));
     $('ruleSummary').textContent = parts.join(' · ');
 
-    // Commit badge
+    // Commit badge (shown only in P2P / Spectate modes to keep solo table clean)
     const cb = $('commitBadge');
+    cb.hidden = !isP2PMode;
     cb.className = 'commit-pill';
     if (p2p.protocol && p2p.protocol.roundState.cheatDetected) {
-      cb.textContent = '⚠ ' + t('cheatAlert');
+      cb.textContent = '! ' + t('cheatAlert');
       cb.classList.add('cheat');
     } else if (s.phase === 'round_over' || s.phase === 'game_over') {
       cb.textContent = t('commitVerified');
@@ -354,7 +385,13 @@
     const ag = $('agreementBanner');
     if (s.agreement) {
       ag.hidden = false;
-      ag.textContent = '📜 ' + s.agreement;
+      ag.innerHTML = '';
+      const pill = document.createElement('span');
+      pill.className = 'tag-pill';
+      pill.textContent = t('pledgeTag');
+      const txt = document.createElement('span');
+      txt.textContent = s.agreement;
+      ag.append(pill, txt);
     } else {
       ag.hidden = true;
     }
@@ -383,8 +420,10 @@
     renderDiceRow($('oppDice'), topDice, hideTop, revealed ? matchFace : null, r, s.pureActive);
     renderDiceRow($('myDice'), bottomDice, hideBottom, matchFace, r, s.pureActive);
 
-    $('oppCommitText').textContent = s.commits[topSide] ? ('SHA-256: ' + s.commits[topSide].slice(0, 16) + '…') : '';
-    $('myCommitText').textContent = s.commits[bottomSide] ? ('SHA-256: ' + s.commits[bottomSide].slice(0, 16) + '…') : '';
+    $('oppCommitText').hidden = !isP2PMode;
+    $('myCommitText').hidden = !isP2PMode;
+    $('oppCommitText').textContent = isP2PMode && s.commits[topSide] ? ('SHA-256: ' + s.commits[topSide].slice(0, 16) + '…') : '';
+    $('myCommitText').textContent = isP2PMode && s.commits[bottomSide] ? ('SHA-256: ' + s.commits[bottomSide].slice(0, 16) + '…') : '';
 
     // Center table
     $('roundLabel').textContent = 'R' + s.round;
@@ -395,10 +434,8 @@
     if (s.currentBid) {
       bidBox.innerHTML = '';
       const who = document.createElement('span');
-      who.textContent = formatPlayerName(s.currentBid.by) + ': ';
-      const val = document.createElement('span');
-      val.textContent = formatBidShort(s.currentBid.qty, s.currentBid.face);
-      bidBox.append(who, val);
+      who.textContent = formatPlayerName(s.currentBid.by) + ': ' + s.currentBid.qty + ' × ';
+      bidBox.append(who, makeDieSvg(s.currentBid.face, true));
     } else {
       bidBox.innerHTML = '';
       const ph = document.createElement('span');
@@ -414,15 +451,19 @@
       resBox.hidden = false;
       const winName = formatPlayerName(lr.winnerOfRound);
       const loseName = formatPlayerName(lr.loser);
-      resBox.textContent = formatBidShort(lr.bidQty, lr.bidFace) + ' → ' +
-        lr.actual + ' ' + DICE_GLYPHS[lr.bidFace] + ' | ' +
-        (s.phase === 'game_over' ? ('🏆 ' + winName) : (winName + ' ✓ · ' + loseName + ' -1'));
+      resBox.innerHTML = '';
+      const lead = document.createElement('span');
+      lead.textContent = lr.bidQty + ' × ';
+      const mid = document.createElement('span');
+      mid.textContent = ' → ' + lr.actual + ' | ' +
+        (s.phase === 'game_over' ? (t('winnerTag') + ': ' + winName) : (winName + ' ✓ · ' + loseName + ' -1'));
+      resBox.append(lead, makeDieSvg(lr.bidFace, true), mid);
     } else {
       resBox.hidden = true;
     }
 
     if (s.phase === 'game_over') {
-      $('statusBanner').textContent = '🏆 ' + formatPlayerName(s.winner) + '!';
+      $('statusBanner').textContent = t('winnerTag') + ': ' + formatPlayerName(s.winner) + '!';
     } else if (s.phase === 'round_over') {
       $('statusBanner').textContent = t('nextRound') + ' →';
     } else if (mode === 'online' && p2p.protocol && !p2p.protocol.roundState.commitsReady) {
@@ -431,9 +472,18 @@
       $('statusBanner').textContent = formatPlayerName(s.turn) + ' · ' + (s.currentBid ? t('currentBid') : t('placeBid'));
     }
 
-    // Bid picker & buttons
+    // Bid picker & action buttons
     const canAct = canHumanAct();
+    const isBidding = s.phase === 'bidding';
+    const isRoundOver = s.phase === 'round_over';
+    const isGameOver = s.phase === 'game_over';
+    const minQForPick = LiarsEngine.minBidForFace(s, pickFace);
+    const maxQ = LiarsEngine.totalDice(s);
+
+    if ($('bidPicker')) $('bidPicker').hidden = !isBidding;
     $('qtyVal').textContent = String(pickQty);
+    $('qtyMinus').disabled = !canAct || minQForPick === null || pickQty <= minQForPick;
+    $('qtyPlus').disabled = !canAct || minQForPick === null || pickQty >= maxQ;
     for (const btn of $('facePicker').querySelectorAll('.face-btn')) {
       const f = Number(btn.dataset.face);
       btn.classList.toggle('selected', f === pickFace);
@@ -441,32 +491,36 @@
       btn.disabled = !canAct || minQ === null;
     }
     const validPick = LiarsEngine.isValidBid(s, pickQty, pickFace);
+    $('bidBtn').hidden = !isBidding;
     $('bidBtn').disabled = !canAct || !validPick;
     $('bidBtn').textContent = t('placeBid') + ' ' + formatBidShort(pickQty, pickFace);
+    $('dudoBtn').hidden = !isBidding;
     $('dudoBtn').disabled = !canAct || !s.currentBid;
-    $('exactBtn').hidden = !r.allowExact;
+    $('exactBtn').hidden = !isBidding || !r.allowExact;
     $('exactBtn').disabled = !canAct || !s.currentBid;
-    $('nextRoundBtn').hidden = (s.phase !== 'round_over' || mode === 'spectate' || mode === 'study');
+    $('nextRoundBtn').hidden = !(isRoundOver && mode !== 'spectate' && mode !== 'study');
+    if ($('rematchBtn')) $('rematchBtn').hidden = !(isGameOver && mode !== 'spectate' && mode !== 'study');
+
     const qShare = $('quickShareBtn');
-    if (qShare) qShare.hidden = !((s.phase === 'round_over' || s.phase === 'game_over') && mode !== 'spectate');
-    $('actionPad').hidden = (mode === 'spectate');
+    if (qShare) qShare.hidden = !((isRoundOver || isGameOver) && mode !== 'spectate');
+    $('actionPad').hidden = (mode === 'spectate' || (mode === 'study' && !studyGuessMode && !isBidding));
 
     // Study controls
     $('studyBar').hidden = (mode !== 'study');
     $('backToStudyBtn').hidden = !(studyReturnSnap && mode !== 'study');
 
     // P2P bar
-    $('p2pBar').hidden = !(mode === 'online' || mode === 'spectate');
-    if (mode === 'online' || mode === 'spectate') {
+    $('p2pBar').hidden = !isP2PMode;
+    if (isP2PMode) {
       $('p2pRoomBadge').textContent = 'Room ' + p2p.roomCode;
-      $('p2pSpecBadge').textContent = '👁 ' + p2p.spectators.length + '/' + LiarsP2P.MAX_SPECTATORS;
+      $('p2pSpecBadge').textContent = t('spectatorsTag') + ' ' + p2p.spectators.length + '/' + LiarsP2P.MAX_SPECTATORS;
       $('p2pResignBtn').hidden = (mode === 'spectate');
     }
 
     // Undo / Forward / Swap / AI Move / Eval buttons
-    $('undoBtn').disabled = (cursor <= 0 || mode === 'spectate' || mode === 'study');
+    $('undoBtn').disabled = (cursor <= 0 || mode === 'spectate' || mode === 'study' || (mode === 'online' && revealed));
     $('forwardBtn').disabled = (cursor >= timeline.length - 1 || mode === 'online' || mode === 'spectate' || mode === 'study');
-    $('swapBtn').disabled = (mode === 'online' || mode === 'spectate' || mode === 'study');
+    $('swapBtn').disabled = (mode !== 'ai');
     $('aiMoveBtn').disabled = (!canAct || mode === 'online' || !isAssistAllowedFor(s.turn));
     $('evalBtn').setAttribute('aria-pressed', evalOn ? 'true' : 'false');
 
@@ -488,7 +542,7 @@
       const li = document.createElement('li');
       const left = document.createElement('span');
       const actText = entry.type === 'bid'
-        ? formatBidShort(entry.qty, entry.face) + (entry.brokeWild ? ' ⚡' : '')
+        ? formatBidShort(entry.qty, entry.face) + (entry.brokeWild ? (' [' + t('pureShort') + ']') : '')
         : (entry.type === 'dudo' ? t('callDudo') : t('callExact')) + ' (' + entry.actual + ')';
       left.textContent = 'R' + entry.round + ' · ' + formatPlayerName(entry.by) + ': ' + actText;
       const right = document.createElement('small');
@@ -503,6 +557,7 @@
           state = timeline[cursor];
           syncPickerToLegal();
           renderAll();
+          if (mode === 'ai') maybeTriggerAI();
         }
       });
       ul.appendChild(li);
@@ -548,7 +603,8 @@
       const expected = studyPuzzle.moves[studyStep];
       const match = expected && expected.type === action.type &&
         (action.type !== 'bid' || (expected.qty === action.qty && expected.face === action.face));
-      showToast(match ? '✓ Correct!' : '✗ Try again — ' + (expected.type === 'bid' ? formatBidShort(expected.qty, expected.face) : expected.type.toUpperCase()));
+      const hint = expected.type === 'bid' ? formatBidShort(expected.qty, expected.face) : expected.type.toUpperCase();
+      showToast(match ? ('✓ ' + t('studyCorrect')) : ('✗ ' + t('studyWrong') + ' — ' + hint));
       if (match) stepStudy(studyStep + 1);
       return;
     }
@@ -568,7 +624,8 @@
       const pkt = p2p.protocol.makeActionPacket(action, s.round);
       p2p.conn.send(pkt);
       if (action.type === 'dudo' || action.type === 'exact') {
-        // Send reveal packet and wait for opponent reveal before finalizing
+        // Record showdown type so both peers resolve Exact vs Dudo identically on reveal
+        p2p.pendingShowdown = action.type;
         p2p.conn.send(p2p.protocol.makeRevealPacket(s.round));
         showToast(t('p2pWaiting'));
         return;
@@ -648,11 +705,13 @@
       return;
     }
     if (mode === 'online' && p2p.protocol && p2p.conn) {
+      const cur = currentState();
+      if (!cur || cur.phase !== 'bidding') return;
       p2p.conn.send({
         type: 'undo_req',
         roomCode: p2p.roomCode,
         matchId: p2p.protocol.matchId,
-        round: state.round,
+        round: cur.round,
         seq: p2p.protocol.nextSeq(),
         from: p2p.protocol.mySide
       });
@@ -742,8 +801,9 @@
       egDraft[key].forEach((val, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'eg-die-btn';
-        btn.textContent = DICE_GLYPHS[val];
+        btn.className = 'eg-die-btn' + (val === 1 ? ' ace' : '');
+        btn.setAttribute('aria-label', String(val));
+        btn.appendChild(makeDieSvg(val, false));
         btn.addEventListener('click', () => {
           egDraft[key][idx] = (egDraft[key][idx] % 6) + 1;
           renderEndgameEditor();
@@ -777,12 +837,21 @@
     });
   }
 
+  function updatePureHint() {
+    const el = $('rulePureHint');
+    const sel = $('rulePureSelect');
+    if (!el || !sel) return;
+    const keyMap = { dudo: 'rulePureDudoHint', same: 'rulePureSameHint', off: 'rulePureOffHint' };
+    el.textContent = t(keyMap[sel.value] || 'rulePureDudoHint');
+  }
+
   function syncRulesForm(r) {
     $('ruleInitialSelect').value = String(r.initialDice);
     $('ruleWildCheck').checked = Boolean(r.wildOnes);
     $('rulePureSelect').value = r.pureOnOne;
     $('ruleExactCheck').checked = Boolean(r.allowExact);
     $('assistSelect').value = assistMode;
+    updatePureHint();
   }
 
   // Share, QR Code & Settlement Proof Canvas Image
@@ -798,8 +867,31 @@
     return base;
   }
 
-  function buildShareUrl() {
-    return cleanShareUrl();
+  function buildResultShareText() {
+    const s = currentState();
+    if (!s) return t('subtitle');
+    const parts = [t('title')];
+    if (s.phase === 'game_over' && s.winner !== null) {
+      parts.push(t('winnerTag') + ': ' + formatPlayerName(s.winner) + ' (' + s.diceCount[0] + ':' + s.diceCount[1] + ')');
+    } else if (s.lastResolution) {
+      parts.push('R' + s.round + ' · ' + formatPlayerName(s.lastResolution.winnerOfRound) + ' ✓ (' + s.diceCount[0] + ':' + s.diceCount[1] + ')');
+    }
+    if (s.agreement) parts.push(t('pledgeTag') + ': ' + s.agreement);
+    parts.push(t('commitVerified'));
+    return parts.join(' | ');
+  }
+
+  function shareResultOrOpenProof() {
+    const url = cleanShareUrl();
+    const text = buildResultShareText();
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title: t('title'), text, url }).catch(err => {
+        if (err && err.name === 'AbortError') return;
+        openShareDialog();
+      });
+      return;
+    }
+    openShareDialog();
   }
 
   function shareAppClean() {
@@ -815,7 +907,7 @@
   }
 
   function openShareDialog() {
-    const url = buildShareUrl();
+    const url = cleanShareUrl();
     $('shareUrlInput').value = url;
     const qrBox = $('shareQrBox');
     qrBox.innerHTML = '';
@@ -847,11 +939,11 @@
 
     ctx.fillStyle = '#2c2a26';
     ctx.font = '20px system-ui, sans-serif';
-    const agText = s.agreement ? ('📜 ' + s.agreement) : ('📜 ' + t('agreementLabel') + ': —');
+    const agText = s.agreement ? (t('pledgeTag') + ': ' + s.agreement) : (t('pledgeTag') + ': —');
     ctx.fillText(agText, 40, 118, maxW);
 
     const statusLine = s.phase === 'game_over'
-      ? ('🏆 Winner: ' + formatPlayerName(s.winner) + '  (' + s.diceCount[0] + ' : ' + s.diceCount[1] + ')')
+      ? (t('winnerTag') + ': ' + formatPlayerName(s.winner) + '  (' + s.diceCount[0] + ' : ' + s.diceCount[1] + ')')
       : ('Round ' + s.round + '  |  Dice: ' + s.diceCount[0] + ' : ' + s.diceCount[1]);
     ctx.font = 'bold 24px system-ui, sans-serif';
     ctx.fillText(statusLine, 40, 170, maxW);
@@ -1043,7 +1135,23 @@
       const resolved = showType === 'exact' ? LiarsEngine.applyExact(s) : LiarsEngine.applyChallenge(s);
       pushState(resolved);
       broadcastSpectators();
+    } else if (res.event === 'next_round') {
+      if (state && state.phase === 'round_over') {
+        const next = LiarsEngine.startNextRound(state);
+        const myDice = LiarsEngine.rollDice(next.diceCount[p2p.protocol.mySide]);
+        next.hands[p2p.protocol.mySide] = myDice;
+        const commitPkt = p2p.protocol.resetRound(next.round, myDice);
+        next.commits[p2p.protocol.mySide] = commitPkt.commit;
+        p2p.pendingShowdown = null;
+        if (p2p.conn) p2p.conn.send(commitPkt);
+        pushState(next);
+        broadcastSpectators();
+      }
     } else if (res.event === 'undo_req') {
+      if (!state || state.phase !== 'bidding') {
+        p2p.conn.send({ type: 'undo_res', accepted: false, roomCode: p2p.roomCode, matchId: p2p.protocol.matchId, round: state ? state.round : 1, seq: p2p.protocol.nextSeq(), from: p2p.protocol.mySide });
+        return;
+      }
       openConsent(t('undo'), t('p2pUndoAsk'), () => {
         p2p.conn.send({ type: 'undo_res', accepted: true, roomCode: p2p.roomCode, matchId: p2p.protocol.matchId, round: state.round, seq: p2p.protocol.nextSeq(), from: p2p.protocol.mySide });
         cursor = Math.max(0, cursor - 1);
@@ -1096,7 +1204,9 @@
     $('qtyMinus').addEventListener('click', () => {
       const s = currentState();
       if (!s) return;
-      pickQty = Math.max(1, pickQty - 1);
+      const minQ = LiarsEngine.minBidForFace(s, pickFace);
+      if (minQ === null) return;
+      pickQty = Math.max(minQ, pickQty - 1);
       renderAll();
     });
 
@@ -1120,10 +1230,20 @@
       renderAll();
     });
 
+    function startFreshGame() {
+      newGameConfirmUntil = 0;
+      studyReturnSnap = null;
+      if (mode === 'study' || mode === 'spectate') mode = 'ai';
+      const r = state ? state.rules : readRulesForm();
+      const s = LiarsEngine.createMatch({ rules: r, agreement: $('agreementInput').value });
+      resetTimeline(s);
+    }
+
     $('bidBtn').addEventListener('click', () => performAction({ type: 'bid', qty: pickQty, face: pickFace }));
     $('dudoBtn').addEventListener('click', () => performAction({ type: 'dudo' }));
     $('exactBtn').addEventListener('click', () => performAction({ type: 'exact' }));
     $('nextRoundBtn').addEventListener('click', handleNextRound);
+    if ($('rematchBtn')) $('rematchBtn').addEventListener('click', startFreshGame);
 
     $('undoBtn').addEventListener('click', requestUndo);
     $('forwardBtn').addEventListener('click', () => {
@@ -1140,9 +1260,6 @@
         mySide = 1 - mySide;
         renderAll();
         maybeTriggerAI();
-      } else if (mode === 'local') {
-        const s = currentState();
-        showPassCover(1 - s.turn);
       }
     });
 
@@ -1159,12 +1276,15 @@
     });
 
     $('newGameBtn').addEventListener('click', () => {
-      studyReturnSnap = null;
-      if (mode === 'study' || mode === 'spectate') mode = 'ai';
-      const r = state ? state.rules : readRulesForm();
-      const s = LiarsEngine.createMatch({ rules: r, agreement: $('agreementInput').value });
-      resetTimeline(s);
+      if (isMatchActive() && Date.now() > newGameConfirmUntil) {
+        newGameConfirmUntil = Date.now() + 3000;
+        showToast(t('confirmNewGame'));
+        return;
+      }
+      startFreshGame();
     });
+
+    if ($('rulePureSelect')) $('rulePureSelect').addEventListener('change', updatePureHint);
 
     $('modeBtn').addEventListener('click', () => {
       if (state) syncRulesForm(state.rules);
@@ -1314,7 +1434,7 @@
     });
 
     // Share dialog & R053 direct share actions
-    if ($('quickShareBtn')) $('quickShareBtn').addEventListener('click', shareAppClean);
+    if ($('quickShareBtn')) $('quickShareBtn').addEventListener('click', shareResultOrOpenProof);
     if ($('nativeShareBtn')) $('nativeShareBtn').addEventListener('click', shareAppClean);
     $('copyShareUrlBtn').addEventListener('click', () => copyText($('shareUrlInput').value));
     $('copyRecordBtn').addEventListener('click', () => {
@@ -1327,22 +1447,67 @@
     if ($('fatalResetBtn')) $('fatalResetBtn').addEventListener('click', resetToSafeState);
     if ($('fatalReloadBtn')) $('fatalReloadBtn').addEventListener('click', () => window.history.go(0));
 
-    // Unified keyboard shortcuts: ? opens Help, Esc closes top open dialog
+    // Unified keyboard shortcuts: ? opens Help, Esc closes top dialog, 1-6/↑↓/Enter/D/E for fast play
     document.addEventListener('keydown', e => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
-      if (e.key === '?' && !typing) {
-        if (!document.querySelector('dialog[open]')) {
-          e.preventDefault();
-          $('helpDialog').showModal();
-        }
-      } else if (e.key === 'Escape') {
+      if (e.key === 'Escape') {
         const openDialogs = document.querySelectorAll('dialog[open]');
         if (openDialogs.length) {
           e.preventDefault();
           openDialogs[openDialogs.length - 1].close();
         }
+        return;
+      }
+      if (typing || document.querySelector('dialog[open]')) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        $('helpDialog').showModal();
+        return;
+      }
+      const s = currentState();
+      if (!s) return;
+      if (e.key === 'Enter') {
+        if (s.phase === 'round_over' && !$('nextRoundBtn').hidden) {
+          e.preventDefault();
+          handleNextRound();
+        } else if (s.phase === 'game_over' && $('rematchBtn') && !$('rematchBtn').hidden) {
+          e.preventDefault();
+          startFreshGame();
+        } else if (canHumanAct() && LiarsEngine.isValidBid(s, pickQty, pickFace)) {
+          e.preventDefault();
+          performAction({ type: 'bid', qty: pickQty, face: pickFace });
+        }
+        return;
+      }
+      if (!canHumanAct()) return;
+      if (e.key >= '1' && e.key <= '6') {
+        const f = Number(e.key);
+        const minQ = LiarsEngine.minBidForFace(s, f);
+        if (minQ !== null) {
+          e.preventDefault();
+          pickFace = f;
+          if (!LiarsEngine.isValidBid(s, pickQty, pickFace)) pickQty = minQ;
+          renderAll();
+        }
+      } else if (e.key === 'ArrowUp' || e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        pickQty = Math.min(LiarsEngine.totalDice(s), pickQty + 1);
+        renderAll();
+      } else if (e.key === 'ArrowDown' || e.key === '-') {
+        const minQ = LiarsEngine.minBidForFace(s, pickFace);
+        if (minQ !== null) {
+          e.preventDefault();
+          pickQty = Math.max(minQ, pickQty - 1);
+          renderAll();
+        }
+      } else if ((e.key === 'd' || e.key === 'D') && s.currentBid) {
+        e.preventDefault();
+        performAction({ type: 'dudo' });
+      } else if ((e.key === 'e' || e.key === 'E') && s.currentBid && s.rules.allowExact) {
+        e.preventDefault();
+        performAction({ type: 'exact' });
       }
     });
 

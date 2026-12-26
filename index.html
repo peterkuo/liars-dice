@@ -117,7 +117,7 @@
                 <path d="M14 5l7 7-7 7"/>
                 <path d="M21 12H10a7 7 0 0 0-7 7"/>
               </svg>
-              <span data-text="shareApp">Share App</span>
+              <span data-text="shareResult">Share Result &amp; Proof</span>
             </button>
           </div>
         </div>
@@ -137,7 +137,7 @@
 
         <!-- Bid & Action Pad -->
         <div id="actionPad" class="action-pad">
-          <div class="bid-picker">
+          <div id="bidPicker" class="bid-picker">
             <div class="qty-picker">
               <span class="picker-lbl" data-text="bidQty">Qty</span>
               <button id="qtyMinus" type="button" class="step-btn" aria-label="-1">−</button>
@@ -145,12 +145,12 @@
               <button id="qtyPlus" type="button" class="step-btn" aria-label="+1">+</button>
             </div>
             <div id="facePicker" class="face-picker" role="group" aria-label="Die Face">
-              <button type="button" class="face-btn" data-face="1">⚀</button>
-              <button type="button" class="face-btn" data-face="2">⚁</button>
-              <button type="button" class="face-btn" data-face="3">⚂</button>
-              <button type="button" class="face-btn" data-face="4">⚃</button>
-              <button type="button" class="face-btn" data-face="5">⚄</button>
-              <button type="button" class="face-btn" data-face="6">⚅</button>
+              <button type="button" class="face-btn" data-face="1" aria-label="1"><svg class="die-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="4.6"/></svg></button>
+              <button type="button" class="face-btn" data-face="2" aria-label="2"><svg class="die-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="10.5" cy="10.5" r="3.4"/><circle cx="25.5" cy="25.5" r="3.4"/></svg></button>
+              <button type="button" class="face-btn" data-face="3" aria-label="3"><svg class="die-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="10" cy="10" r="3.3"/><circle cx="18" cy="18" r="3.3"/><circle cx="26" cy="26" r="3.3"/></svg></button>
+              <button type="button" class="face-btn" data-face="4" aria-label="4"><svg class="die-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="10.5" cy="10.5" r="3.3"/><circle cx="25.5" cy="10.5" r="3.3"/><circle cx="10.5" cy="25.5" r="3.3"/><circle cx="25.5" cy="25.5" r="3.3"/></svg></button>
+              <button type="button" class="face-btn" data-face="5" aria-label="5"><svg class="die-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="10" cy="10" r="3.1"/><circle cx="26" cy="10" r="3.1"/><circle cx="18" cy="18" r="3.1"/><circle cx="10" cy="26" r="3.1"/><circle cx="26" cy="26" r="3.1"/></svg></button>
+              <button type="button" class="face-btn" data-face="6" aria-label="6"><svg class="die-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="10.5" cy="9.5" r="3.0"/><circle cx="25.5" cy="9.5" r="3.0"/><circle cx="10.5" cy="18" r="3.0"/><circle cx="25.5" cy="18" r="3.0"/><circle cx="10.5" cy="26.5" r="3.0"/><circle cx="25.5" cy="26.5" r="3.0"/></svg></button>
             </div>
           </div>
           <div class="primary-actions">
@@ -158,6 +158,7 @@
             <button id="dudoBtn" type="button" class="btn-danger" data-text="callDudo" disabled>Challenge (Dudo!)</button>
             <button id="exactBtn" type="button" class="btn-accent" data-text="callExact" hidden disabled>Spot-On (Exact)</button>
             <button id="nextRoundBtn" type="button" class="btn-primary" data-text="nextRound" hidden>Next Round</button>
+            <button id="rematchBtn" type="button" class="btn-primary" data-text="rematch" hidden>Play Again</button>
           </div>
         </div>
 
@@ -293,6 +294,7 @@
           <option value="off" data-text="rulePureOff">Keep Wilds</option>
         </select>
       </label>
+      <p id="rulePureHint" class="field-hint"></p>
 
       <label class="field-row">
         <span data-text="ruleExact">Spot-On (Exact)</span>
