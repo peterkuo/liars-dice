@@ -74,13 +74,96 @@
     verifiedRounds: []
   };
 
+  // R163: Eye-care background + functional chrome palettes (preset + custom luminance-adaptive hex)
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', surface2: '#ece7da', btn: '#e7e2d5', active: '#dcd5c4', ink: '#2c2a26', muted: '#575247', line: '#d8d1c2', accent: '#38574a', accentHover: '#2d473c', accentInk: '#ffffff', danger: '#a93b32', dangerHover: '#8d2f27', gold: '#82571f', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', surface2: '#dad2c1', btn: '#d5cebe', active: '#c8c0ae', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentHover: '#294036', accentInk: '#ffffff', danger: '#a82622', dangerHover: '#8a1e1b', gold: '#7a4e15', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', surface2: '#cddacd', btn: '#c8d6c9', active: '#bacab9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentHover: '#224232', accentInk: '#ffffff', danger: '#a42622', dangerHover: '#861e1b', gold: '#754e16', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', surface2: '#ccd5de', btn: '#c8d2dc', active: '#b9c5d1', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentHover: '#213f58', accentInk: '#ffffff', danger: '#a42622', dangerHover: '#861e1b', gold: '#754f16', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', surface2: '#373028', btn: '#3a332b', active: '#473e34', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentHover: '#6a947a', accentInk: '#141c17', danger: '#c9564e', dangerHover: '#b04740', gold: '#b5843f', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', surface2: '#272e2b', btn: '#2a312e', active: '#353e3a', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentHover: '#67a083', accentInk: '#111814', danger: '#c9564e', dangerHover: '#b04740', gold: '#b5843f', dark: true }
+  };
+  const BG_SWATCH_KEYS = { warm: 'bgWarm', parchment: 'bgParchment', sage: 'bgSage', slate: 'bgSlate', walnut: 'bgWalnut', charcoal: 'bgCharcoal' };
+
+  function hexToRgb(hex) {
+    const clean = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!clean) return null;
+    const n = parseInt(clean[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + clamp(r) + clamp(g) + clamp(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function shiftRgb(rgb, delta) {
+    return [rgb[0] + delta, rgb[1] + delta, rgb[2] + delta];
+  }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    return {
+      bg: rgbToHex(...rgb),
+      surface: rgbToHex(...shiftRgb(rgb, dark ? 14 : 11)),
+      surface2: rgbToHex(...shiftRgb(rgb, dark ? 24 : -10)),
+      btn: rgbToHex(...shiftRgb(rgb, dark ? 26 : -14)),
+      active: rgbToHex(...shiftRgb(rgb, dark ? 38 : -26)),
+      line: rgbToHex(...shiftRgb(rgb, dark ? 44 : -32)),
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentHover: dark ? '#67a083' : '#244033',
+      accentInk: dark ? '#101814' : '#ffffff',
+      danger: dark ? '#c9564e' : '#a82622',
+      dangerHover: dark ? '#b04740' : '#8a1e1b',
+      gold: dark ? '#b5843f' : '#7a4e15',
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--surface-2', p.surface2);
+    root.setProperty('--btn', p.btn);
+    root.setProperty('--btn-active', p.active);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--border', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--primary', p.accent);
+    root.setProperty('--accent-hover', p.accentHover);
+    root.setProperty('--primary-hover', p.accentHover);
+    root.setProperty('--accent-ink', p.accentInk);
+    root.setProperty('--danger', p.danger);
+    root.setProperty('--danger-hover', p.dangerHover);
+    root.setProperty('--gold', p.gold);
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', sw.dataset.bgTheme === themeKey ? 'true' : 'false');
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').value = themeKey === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
+
+  let bgTheme = 'warm';
+  let bgCustom = '#f4f1e8';
   let aiTimer = null;
   let toastTimer = null;
   let pendingConsent = null;
   let newGameConfirmUntil = 0;
+  let resignConfirmUntil = 0;
 
   function t(key) {
-    return (messages[lang] && messages[lang][key]) || messages.en[key] || key;
+    return (messages[lang] && messages[lang][key]) || (messages.en && messages.en[key]) || '';
   }
 
   function currentState() {
@@ -151,6 +234,8 @@
       assistMode: ALLOWED_ASSIST.has(rawObj.assistMode) ? rawObj.assistMode : 'off',
       rules,
       agreement: typeof rawObj.agreement === 'string' ? rawObj.agreement.slice(0, 120) : '',
+      bgTheme: rawObj.bgTheme === 'custom' || (typeof rawObj.bgTheme === 'string' && Object.hasOwn(BG_PRESETS, rawObj.bgTheme)) ? rawObj.bgTheme : 'warm',
+      bgCustom: typeof rawObj.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(rawObj.bgCustom) ? rawObj.bgCustom : '#f4f1e8',
       snapshot: typeof rawObj.snapshot === 'string' ? rawObj.snapshot : null
     };
   }
@@ -162,6 +247,8 @@
         langPref,
         aiLevel,
         assistMode,
+        bgTheme,
+        bgCustom,
         rules: state ? state.rules : LiarsEngine.DEFAULT_RULES,
         agreement: state ? state.agreement : '',
         snapshot: state && mode !== 'online' && mode !== 'spectate' ? LiarsEngine.encodeState(state) : null
@@ -240,6 +327,12 @@
     for (const c of document.querySelectorAll('.close-btn, #close')) {
       c.setAttribute('aria-label', t('close'));
     }
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      const lbl = t(BG_SWATCH_KEYS[sw.dataset.bgTheme] || 'bgWarm');
+      if (lbl) { sw.setAttribute('aria-label', lbl); sw.title = lbl; }
+    }
+    if ($('bgThemeSwatches')) $('bgThemeSwatches').setAttribute('aria-label', t('bgThemeLabel'));
+    if ($('bgColorPicker')) { $('bgColorPicker').setAttribute('aria-label', t('bgCustom')); $('bgColorPicker').title = t('bgCustom'); }
     if ($('version') && typeof RELEASE !== 'undefined') $('version').textContent = RELEASE;
     updatePureHint();
     renderAll();
@@ -1334,15 +1427,37 @@
     $('p2pJoinBtn').addEventListener('click', () => startP2P('guest', $('p2pRoomInput').value));
     $('p2pSpectateBtn').addEventListener('click', () => startP2P('spectator', $('p2pRoomInput').value));
     $('p2pResignBtn').addEventListener('click', () => {
-      if (p2p.protocol && p2p.conn) {
-        p2p.conn.send({ type: 'resign', roomCode: p2p.roomCode, matchId: p2p.protocol.matchId, round: state.round, seq: p2p.protocol.nextSeq(), from: p2p.protocol.mySide });
-        const next = LiarsEngine.cloneState(state);
-        next.phase = 'game_over';
-        next.winner = p2p.protocol.oppSide;
-        pushState(next);
-        showToast(t('p2pResigned'));
+      if (!(p2p.protocol && p2p.conn)) return;
+      if (Date.now() > resignConfirmUntil) {
+        resignConfirmUntil = Date.now() + 3000;
+        showToast(t('pvpResignConfirm'));
+        return;
       }
+      resignConfirmUntil = 0;
+      p2p.conn.send({ type: 'resign', roomCode: p2p.roomCode, matchId: p2p.protocol.matchId, round: state.round, seq: p2p.protocol.nextSeq(), from: p2p.protocol.mySide });
+      const next = LiarsEngine.cloneState(state);
+      next.phase = 'game_over';
+      next.winner = p2p.protocol.oppSide;
+      pushState(next);
+      showToast(t('p2pResigned'));
     });
+
+    // R163 background theme swatches & custom color picker
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.addEventListener('click', () => {
+        bgTheme = sw.dataset.bgTheme || 'warm';
+        savePrefs();
+        applyBgTheme(bgTheme, bgCustom);
+      });
+    }
+    if ($('bgColorPicker')) {
+      $('bgColorPicker').addEventListener('input', () => {
+        bgTheme = 'custom';
+        bgCustom = $('bgColorPicker').value;
+        savePrefs();
+        applyBgTheme('custom', bgCustom);
+      });
+    }
 
     // Study controls
     $('studySearchInput').addEventListener('input', renderStudyList);
@@ -1566,8 +1681,11 @@
     if (saved) {
       if (saved.aiLevel) aiLevel = saved.aiLevel;
       if (saved.assistMode) assistMode = saved.assistMode;
+      if (saved.bgTheme) bgTheme = saved.bgTheme;
+      if (saved.bgCustom) bgCustom = saved.bgCustom;
       if (saved.agreement) $('agreementInput').value = saved.agreement;
     }
+    applyBgTheme(bgTheme, bgCustom);
     $('levelSelect').value = String(aiLevel);
 
     initLanguage(saved && saved.langPref);

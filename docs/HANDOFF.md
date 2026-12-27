@@ -24,6 +24,15 @@
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產製 `offline.html`（已重建至 `v003`），零外部連結／統計／更新器；授權見 `LICENSE` 與 `docs/RIGHTS.md`。
 
+## Wave 2 棋類修繕對齊紀錄（2026-12-27 · `v004`）
+- **對齊範圍**：`R105`/`R143`、`R100`、`R110`/`R169`、`R111`/`R168`、`R095`、`R099`、`R163` 護眼背景配色（純機率隱藏資訊類依規範豁免勝率條／賽後 3 失誤覆盤／拖曳移子）。
+- **核心異動**：
+  1. `style.css`：補齊全域 `[hidden] { display: none !important; }`、R163 色票與深色模式高對比覆寫（含 `--accent-ink`、骰面微降亮度 `0.92`、暗底提示／標籤／錯誤框同步轉深）；手機 `390×844` `.topbar` 收斂單行（實測 `49px ≤ 56px`）。
+  2. `index.html`：`<select id="language">` 移入 `#helpDialog` 頂端；`#helpDialog` 移為第一個 `<dialog>`（解決 R111/R168）；`#directoryLink` 移出 `<!-- web:install -->` 進 `<footer>`（`offline.html` 保留回主頁連結）；新增 6 組校準色票＋自訂 `<input type="color" id="bgColorPicker">`。
+  3. `app.js` / `locales.js`：實作 R163 `BG_PRESETS`＋WCAG 亮度推導＋持久化至 `liars-dice:v1`（18 語系補齊 9 個 key）；`t(key)` 安全 fallback（不暴露原始 key）；`#p2pResignBtn` 補 3 秒二次確認（R099）。
+  4. `engine.js`：`JSON.parse` 包入 `try/catch`；`tools/verify.mjs` 與 `tools/history.mjs` 比照金絲雀 `xiangqi` 精確白名單放行 `href="https://peterkuo.github.io/webApps/"`。
+- **驗收結果（`v004`）**：`offline.html` 重建 PASS、`verify.mjs` 18/18 PASS、`audit-gates.mjs` ALL PASS（4,331 局差分／12/12 突變／P2P 防作弊）、`stability-lint.mjs` 0 error / 0 warn、`stability-smoke.mjs` 8/8 gates PASS、無頭 Edge CDP（`390×844` / `de` / `ar` / `1280×800` / `file://` `offline.html`）0 錯誤、0px 溢位、`.topbar` `49px`、R163 深色與自訂 `#112233` 實測生效。
+
 ## 本次修繕摘要（2026-12-26 · `v003` 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）
 - ✅ **P0 P2P 整合斷層修復**：`app.js` `handleP2PPacket` 補齊 `next_round` 接收處理（同步 `startNextRound`、重骰並送出新局 `commit`）；`performAction` 送出 `dudo`/`exact` 時記錄 `p2p.pendingShowdown` 確保雙端一致結算；`round_over`/`game_over` 揭牌後禁用 P2P 悔棋（含拒絕過期 `undo_req`）。
 - ✅ **P0 操作盤與終局動線**：`round_over` 隱藏叫點盤與停用按鈕只留大顆 `#nextRoundBtn`；`game_over` 直接於 `.primary-actions` 顯示 `#rematchBtn`（「再來一局」）免手機捲動找 `#newGameBtn`；`#qtyMinus`/`#qtyPlus` 依 `minBidForFace`/`totalDice` 夾緊與停用；`Local 2P` 停用無實質作用的 `#swapBtn`；`#moveLog` 點選回看 AI 回合補觸發 `maybeTriggerAI()`；對局進行中按 `#newGameBtn` 採 3 秒雙擊防誤觸（R099）。

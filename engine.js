@@ -425,7 +425,12 @@ const LiarsEngine = (() => {
         if (firstLine.startsWith('{') && firstLine.endsWith('}')) jsonStr = firstLine;
       }
     }
-    const p = JSON.parse(jsonStr);
+    let p;
+    try {
+      p = JSON.parse(jsonStr);
+    } catch {
+      throw new Error('Invalid JSON');
+    }
     if (!p || p.v !== 1 || !Array.isArray(p.dc) || p.dc.length !== 2) {
       throw new Error('Unsupported format');
     }
