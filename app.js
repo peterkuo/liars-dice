@@ -746,7 +746,8 @@
     const s = currentState();
     if (!s || s.phase !== 'bidding' || s.turn === mySide) return;
     clearTimeout(aiTimer);
-    aiTimer = setTimeout(() => {
+    const timer = aiTimer = setTimeout(() => {
+      if (aiTimer !== timer || mode !== 'ai' || currentState() !== s) return;
       const cur = currentState();
       if (!cur || cur.phase !== 'bidding' || cur.turn === mySide) return;
       const act = LiarsAI.chooseAction(cur, aiLevel);
@@ -1084,6 +1085,8 @@
         msgEl.textContent = 'Invalid 4-char room code.';
         return;
       }
+      clearTimeout(aiTimer);
+      aiTimer = null;
       if (p2p.peer) { try { p2p.peer.destroy(); } catch {} }
       p2p.roomCode = code;
       p2p.role = role;
